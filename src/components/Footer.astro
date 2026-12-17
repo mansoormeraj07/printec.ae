@@ -1,0 +1,53 @@
+---
+import site from '../data/site.json';
+import services from '../data/services.json';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <img src="/mark-white.svg" alt="" class="bg-mark" aria-hidden="true" />
+  <div class="w cols">
+    <div>
+      <a href="/" class="brand"><img src="/logo-white.svg" alt="Printec Technologies LLC" width="220" height="70" /></a>
+      <p class="about">Printing, managed print, document management and IT solutions for businesses across the UAE.</p>
+    </div>
+    <div>
+      <h2>Services</h2>
+      <ul>{services.map((s) => <li><a href={`/${s.slug}`}>{s.navTitle}</a></li>)}</ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/about">About Us</a></li>
+        <li><a href="/contact">Contact Us</a></li>
+        <li><a href="/contact#quote">Request a Quote</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        {site.phone && <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        <li>{site.address}</li>
+        {site.hours && <li>{site.hours}</li>}
+      </ul>
+    </div>
+  </div>
+  <div class="w bottom">
+    <span>© {year} {site.name}. All rights reserved.</span>
+    <span>United Arab Emirates</span>
+  </div>
+</footer>
+
+<style>
+  .footer { background: #04102a; border-top: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; padding-top: 72px; }
+  .bg-mark { position: absolute; right: -140px; bottom: -160px; width: 480px; opacity: 0.05; }
+  .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+  .about { margin-top: 18px; max-width: 320px; font-size: 15px; }
+  h2 { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; color: #fff; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+  ul a { color: var(--text); }
+  ul a:hover { color: #fff; }
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 28px; padding-bottom: 28px; margin-top: 56px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; color: var(--muted); }
+</style>

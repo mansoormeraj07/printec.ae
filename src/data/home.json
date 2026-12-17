@@ -1,0 +1,26 @@
+{
+  "heroEyebrow": "UAE · Printing · Managed Print · Documents · IT",
+  "heroTitle": "Your office runs on paper and technology.",
+  "heroHighlight": "We keep both working.",
+  "heroText": "Printers and supplies, managed print, document digitisation and IT infrastructure, delivered and supported by one UAE team.",
+  "highlights": [
+    { "title": "Pioneer of Compatible Toner", "text": "Genuine and compatible consumables" },
+    { "title": "In-house technicians", "text": "Installation, repairs and AMC support" },
+    { "title": "One accountable partner", "text": "Print, documents and IT together" }
+  ],
+  "whyChoose": [
+    { "title": "One contract, one contact", "text": "Printing, documents and IT handled together, not by four different vendors." },
+    { "title": "In-house technical team", "text": "Our own engineers install, maintain and repair what we supply." },
+    { "title": "Genuine, warrantied supplies", "text": "Original and compatible consumables with clear replacement warranties." },
+    { "title": "Costs you can plan", "text": "Cost-per-page and AMC plans with transparent pricing." }
+  ],
+  "industries": ["Corporate offices", "Government & semi-government", "Education", "Healthcare", "Legal & financial services", "Real estate & construction", "Hospitality", "Retail & trading", "Logistics"],
+  "products": [
+    { "title": "Printers & MFPs", "text": "Sales for every office size", "image": "" },
+    { "title": "Scanners", "text": "Desktop and production scanning", "image": "" },
+    { "title": "Genuine Toners & Ink", "text": "Original and compatible supplies", "image": "" },
+    { "title": "Accessories & Supplies", "text": "Drums, fusers, paper and more", "image": "" },
+    { "title": "Installation & Support", "text": "Setup, maintenance and repairs", "image": "" }
+  ],
+  "partners": []
+}

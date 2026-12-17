@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import QuoteSection from '../components/QuoteSection.astro';
+import services from '../data/services.json';
+import home from '../data/home.json';
+
+const [printing, mps, dms, it] = services;
+---
+<Base>
+  <section class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <img src="/mark.svg" alt="" aria-hidden="true" class="hero-mark" />
+    <div class="w hero-inner">
+      <p class="pill g hero-pill">{home.heroEyebrow}</p>
+      <h1 class="h-xl">{home.heroTitle} <span class="accent">{home.heroHighlight}</span></h1>
+      <p class="lead" style="margin-top: 28px">{home.heroText}</p>
+      <div class="ctas">
+        <a href="/contact#quote" class="btn btn-primary">Request a Quote</a>
+        <a href="#services" class="btn btn-glass">Explore services</a>
+      </div>
+      <div class="grid highlights">
+        {home.highlights.map((h) => (
+          <div class="g hl"><strong>{h.title}</strong><span>{h.text}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section alt">
+    <div class="w">
+      <p class="eyebrow blue">What we do</p>
+      <h2 class="h-lg" style="margin-bottom: 44px">Four service lines. One team.</h2>
+      <div class="grid svc-grid">
+        {services.map((s) => (
+          <a href={`/${s.slug}`} class="g svc reveal">
+            <span class="num">{s.number}</span>
+            <span>
+              <strong>{s.title}</strong>
+              {s.summary}
+              <span class="more">Learn more →</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="glow" aria-hidden="true" style="background: radial-gradient(50% 60% at 15% 50%, #163c8c 0%, rgba(22,60,140,0) 70%)"></div>
+    <div class="w split">
+      <div class="reveal">
+        <p class="eyebrow">Managed Print Services</p>
+        <h2 class="h-lg">{mps.tagline}</h2>
+        <p class="lead" style="margin: 22px 0 32px">We run your whole print environment: devices, supplies, service and reporting, on a predictable cost-per-page plan.</p>
+        <a href={`/${mps.slug}`} class="btn btn-primary">Explore Managed Print</a>
+      </div>
+      <ul class="g list2 reveal">
+        {mps.items.map((i) => <li>{i.title}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="w split">
+      <div class="reveal" style="position: relative">
+        <Media src={dms.image} alt="Document scanning and digital archiving" ratio="1 / 1" />
+        <div class="g flow">Capture <span class="accent">→</span> Index <span class="accent">→</span> Store <span class="accent">→</span> Retrieve</div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Document Management Services</p>
+        <h2 class="h-lg">{dms.tagline}</h2>
+        <p class="lead" style="margin: 22px 0 28px">Turn filing cabinets into a secure, searchable system with access control, approvals and backup.</p>
+        <div class="pills">{dms.items.map((i) => <span class="g pill">{i.title}</span>)}</div>
+        <a href={`/${dms.slug}`} class="btn btn-glass" style="margin-top: 32px">Explore Document Management</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="w">
+      <h2 class="h-lg">Printing products &amp; solutions</h2>
+      <p class="lead" style="margin: 12px 0 44px">Supplied, installed and maintained by our own technicians.</p>
+      <div class="grid products">
+        {home.products.map((p) => (
+          <a href={`/${printing.slug}`} class="g product reveal">
+            <Media src={p.image} alt={p.title} />
+            <span class="p-body"><strong>{p.title}</strong><span>{p.text}</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="w">
+      <p class="eyebrow">IT Solutions &amp; Services</p>
+      <h2 class="h-lg" style="max-width: 760px; margin-bottom: 48px">{it.tagline}</h2>
+      <div class="grid it-grid">
+        {it.groups?.map((g) => (
+          <div class="g it reveal">
+            <h3>{g.title}</h3>
+            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <a href={`/${it.slug}`} class="btn btn-glass" style="margin-top: 36px">Explore IT Solutions</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="w why">
+      <h2 class="h-lg reveal">Why businesses choose Printec</h2>
+      <div class="grid why-grid">
+        {home.whyChoose.map((w) => (
+          <div class="g why-card reveal"><h3>{w.title}</h3><p>{w.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="w">
+      <h2 class="h-md" style="margin-bottom: 22px">Industries we serve</h2>
+      <div class="pills reveal">{home.industries.map((i) => <span class="g pill">{i}</span>)}</div>
+
+      <h2 class="h-md" style="margin: 64px 0 12px">Technology partners</h2>
+      {home.partners.length > 0 ? (
+        <div class="grid partners reveal">
+          {home.partners.map((p: { name: string; logo: string }) => (
+            <div class="g partner"><img src={p.logo} alt={p.name} loading="lazy" /></div>
+          ))}
+        </div>
+      ) : (
+        <p class="reveal" style="max-width: 640px">We supply, install and support equipment and software from leading printer, network, security and cloud technology brands. Ask us about the brand you use.</p>
+      )}
+    </div>
+  </section>
+
+  <QuoteSection />
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; margin-top: -88px; padding-top: 88px; }
+  .hero .glow { background: radial-gradient(60% 70% at 80% 20%, #1e47a0 0%, rgba(30,71,160,0) 70%), radial-gradient(40% 50% at 10% 90%, #0e2f75 0%, rgba(14,47,117,0) 70%); }
+  .hero-mark { position: absolute; right: -120px; top: 120px; width: 720px; opacity: 0.4; pointer-events: none; }
+  .hero-inner { padding-top: 96px; padding-bottom: 112px; }
+  .hero-pill { font-size: 13px; margin-bottom: 22px; padding: 7px 14px; }
+  .hero h1 { max-width: 900px; }
+  .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 40px; }
+  .highlights { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 88px; }
+  .hl { padding: 22px; }
+  .hl strong { display: block; color: #fff; }
+  .hl span { font-size: 14px; }
+  @media (max-width: 760px) {
+    .hero-mark { width: 420px; right: -180px; top: 60px; opacity: 0.25; }
+    .hero-inner { padding-top: 56px; padding-bottom: 72px; }
+    .highlights { margin-top: 56px; }
+  }
+
+  .svc-grid { grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); }
+  .svc { padding: 32px; color: var(--text); display: flex; gap: 22px; }
+  .svc strong { display: block; color: #fff; font-size: 23px; margin-bottom: 6px; }
+  .num { flex: 0 0 52px; height: 52px; border-radius: 14px; background: var(--blue); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .more { display: block; margin-top: 12px; color: var(--orange-text); font-weight: 700; font-size: 14px; }
+  @media (max-width: 520px) { .svc { flex-direction: column; padding: 24px; } }
+
+  .list2 { list-style: none; margin: 0; padding: 12px 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 28px; color: #fff; font-weight: 600; font-size: 15px; }
+  .list2 li { padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+  .flow { position: absolute; right: 16px; bottom: 24px; left: 16px; width: fit-content; margin-left: auto; padding: 16px 20px; color: #fff; font-weight: 700; font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .products { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+  .product { overflow: hidden; color: var(--text); }
+  .product :global(.media) { border-radius: 0; }
+  .p-body { display: block; padding: 18px; }
+  .p-body strong { display: block; color: #fff; }
+  .p-body span { font-size: 14px; }
+
+  .it-grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+  .it { padding: 28px; }
+  .it h3 { font-size: 20px; margin-bottom: 14px; }
+  .it ul { list-style: none; margin: 0; padding: 0; line-height: 2.1; }
+
+  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 56px; }
+  .why-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .why-card { padding: 24px; }
+  .why-card h3 { font-size: 18px; margin-bottom: 6px; }
+  .why-card p { font-size: 15px; }
+
+  .partners { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 10px; }
+  .partner { height: 84px; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .partner img { max-height: 44px; width: auto; }
+</style>

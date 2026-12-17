@@ -1,0 +1,88 @@
+# Content editing panel: https://app.pagescms.org (sign in with GitHub, open this repo).
+media:
+  input: public/images
+  output: /images
+content:
+  - name: site
+    label: Company & contact details
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: name, label: Company name, type: string }
+      - { name: shortName, label: Short name, type: string }
+      - { name: url, label: Website address, type: string }
+      - { name: tagline, label: Tagline, type: string }
+      - { name: description, label: SEO description, type: text }
+      - { name: phone, label: Phone, type: string }
+      - { name: whatsapp, label: WhatsApp number, type: string }
+      - { name: email, label: Email, type: string }
+      - { name: address, label: Office address, type: string }
+      - { name: hours, label: Working hours, type: string }
+      - { name: web3formsKey, label: Web3Forms access key (quote form), type: string }
+  - name: home
+    label: Homepage
+    type: file
+    path: src/data/home.json
+    fields:
+      - { name: heroEyebrow, label: Hero small label, type: string }
+      - { name: heroTitle, label: Hero headline, type: string }
+      - { name: heroHighlight, label: Hero headline (orange part), type: string }
+      - { name: heroText, label: Hero text, type: text }
+      - name: highlights
+        label: Hero highlight boxes
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: string }
+      - name: whyChoose
+        label: Why choose Printec
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: text }
+      - { name: industries, label: Industries, type: string, list: true }
+      - name: products
+        label: Printing products
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: string }
+          - { name: image, label: Photo, type: image }
+      - name: partners
+        label: Technology partners (only real partners)
+        type: object
+        list: true
+        fields:
+          - { name: name, type: string }
+          - { name: logo, type: image }
+  - name: services
+    label: Services (4 pages)
+    type: file
+    path: src/data/services.json
+    list: true
+    fields:
+      - { name: slug, label: Page address (do not change), type: string }
+      - { name: number, type: string }
+      - { name: title, type: string }
+      - { name: navTitle, label: Menu title, type: string }
+      - { name: tagline, type: string }
+      - { name: summary, type: text }
+      - { name: intro, type: text }
+      - { name: image, label: Main photo, type: image }
+      - name: groups
+        label: Groups (IT page only)
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: items, type: string, list: true }
+      - name: items
+        label: Services included
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: text }

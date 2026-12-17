@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import QuoteSection from '../components/QuoteSection.astro';
+import services from '../data/services.json';
+import home from '../data/home.json';
+---
+<Base title="About Us" description="Printec Technologies LLC is a UAE provider of printing solutions, managed print services, document management and IT solutions.">
+  <section class="page-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="w split">
+      <div>
+        <p class="eyebrow">About Printec</p>
+        <h1 class="h-lg" style="font-size: clamp(36px, 5vw, 60px)">A single, dependable partner for print, documents and IT.</h1>
+        <p class="lead" style="margin-top: 24px">Printec Technologies LLC helps UAE businesses buy, run and support the technology behind their daily work. We began as a specialist in printing supplies, known as a pioneer of compatible toner, and grew into a full provider of managed print, document management and IT services.</p>
+      </div>
+      <Media ratio="5 / 4" alt="Printec team" />
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="w split" style="align-items: start">
+      <div class="reveal">
+        <h2 class="h-lg">How we work</h2>
+      </div>
+      <div class="grid reveal" style="gap: 16px">
+        <div class="g card"><h3>We start by listening</h3><p>Every engagement begins with understanding your offices, volumes, systems and budget.</p></div>
+        <div class="g card"><h3>We recommend, then deliver</h3><p>Clear proposals, professional installation and handover your team can rely on.</p></div>
+        <div class="g card"><h3>We stay accountable</h3><p>Our own technicians support what we supply, under plans with transparent pricing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="w">
+      <h2 class="h-lg" style="margin-bottom: 40px">What we do</h2>
+      <div class="grid svc">
+        {services.map((s) => (
+          <a href={`/${s.slug}`} class="g card reveal"><span class="n">{s.number}</span><h3>{s.title}</h3><p>{s.summary}</p></a>
+        ))}
+      </div>
+      <h2 class="h-md" style="margin: 72px 0 22px">Industries we serve</h2>
+      <div class="pills">{home.industries.map((i) => <span class="g pill">{i}</span>)}</div>
+    </div>
+  </section>
+
+  <QuoteSection />
+</Base>
+
+<style>
+  .page-hero { position: relative; overflow: hidden; margin-top: -88px; padding: 168px 0 96px; }
+  .page-hero .glow { background: radial-gradient(55% 70% at 85% 20%, #1e47a0 0%, rgba(30,71,160,0) 70%); }
+  .card { padding: 26px; color: var(--text); }
+  .card h3 { font-size: 19px; margin-bottom: 8px; line-height: 1.3; }
+  .card p { font-size: 15px; }
+  .n { font-weight: 800; color: var(--orange-text); font-size: 14px; }
+  .svc { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  @media (max-width: 760px) { .page-hero { padding: 132px 0 64px; } }
+</style>

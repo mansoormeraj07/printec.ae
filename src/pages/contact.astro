@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteSection from '../components/QuoteSection.astro';
+---
+<Base title="Contact Us" description="Contact Printec Technologies LLC for printers, toners, managed print, document management and IT solutions in the UAE. Request a quote online.">
+  <section class="page-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="w">
+      <p class="eyebrow">Contact Us</p>
+      <h1 class="h-lg" style="font-size: clamp(36px, 5vw, 60px); max-width: 820px">Tell us what you need. We will reply with a clear proposal.</h1>
+    </div>
+  </section>
+  <QuoteSection title="Let’s talk about your" />
+</Base>
+
+<style>
+  .page-hero { position: relative; overflow: hidden; margin-top: -88px; padding: 168px 0 72px; }
+  .page-hero .glow { background: radial-gradient(55% 80% at 85% 10%, #1e47a0 0%, rgba(30,71,160,0) 70%); }
+  @media (max-width: 760px) { .page-hero { padding: 132px 0 48px; } }
+</style>

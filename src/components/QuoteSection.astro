@@ -1,0 +1,31 @@
+---
+import QuoteForm from './QuoteForm.astro';
+import site from '../data/site.json';
+interface Props { selected?: string; title?: string }
+const { selected = '', title = 'Let’s talk about your' } = Astro.props;
+---
+<section id="quote" class="section quote">
+  <img src="/mark-white.svg" alt="" aria-hidden="true" class="q-mark" />
+  <div class="w split" style="align-items: start">
+    <div class="reveal">
+      <h2 class="h-lg">{title} <span class="accent">office.</span></h2>
+      <p class="lead" style="margin: 22px 0 36px">Send a few details and our team will come back with a clear proposal.</p>
+      <ul class="contact">
+        {site.phone && <li><span>Phone</span><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+        {site.whatsapp && <li><span>WhatsApp</span><a href={`https://wa.me/${site.whatsapp.replace(/\D/g, '')}`} rel="noopener">{site.whatsapp}</a></li>}
+        {site.email && <li><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        <li><span>Office</span>{site.address}</li>
+        {site.hours && <li><span>Hours</span>{site.hours}</li>}
+      </ul>
+    </div>
+    <div class="reveal"><QuoteForm selected={selected} /></div>
+  </div>
+</section>
+
+<style>
+  .quote { background: var(--bg-3); overflow: hidden; }
+  .q-mark { position: absolute; left: -160px; bottom: -160px; width: 560px; opacity: 0.1; }
+  .contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; color: #fff; font-weight: 600; }
+  .contact span { display: inline-block; min-width: 96px; color: var(--muted); font-weight: 500; }
+  .contact a { color: #fff; }
+</style>

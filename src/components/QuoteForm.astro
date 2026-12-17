@@ -1,0 +1,55 @@
+---
+import site from '../data/site.json';
+import services from '../data/services.json';
+interface Props { selected?: string }
+const { selected = '' } = Astro.props;
+const hasKey = Boolean(site.web3formsKey);
+---
+<form class="quote-form g" action={hasKey ? 'https://api.web3forms.com/submit' : undefined} method="POST" data-has-key={hasKey ? 'true' : 'false'}>
+  {hasKey && <input type="hidden" name="access_key" value={site.web3formsKey} />}
+  <input type="hidden" name="subject" value="New quote request from printec.ae" />
+  <input type="hidden" name="redirect" value={new URL('/thank-you', site.url).href} />
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <label>Name<input type="text" name="name" autocomplete="name" required /></label>
+  <label>Company<input type="text" name="company" autocomplete="organization" /></label>
+  <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+  <label>Phone<input type="tel" name="phone" autocomplete="tel" required /></label>
+  <label class="full">Service
+    <select name="service">
+      {services.map((s) => <option selected={s.slug === selected}>{s.title}</option>)}
+      <option>Other / not sure</option>
+    </select>
+  </label>
+  <label class="full">Message<textarea name="message" rows="4" placeholder="Tell us about your requirement"></textarea></label>
+  <button type="submit" class="btn btn-primary full">Request a Quote</button>
+  <p class="note full" role="status"></p>
+</form>
+
+<style>
+  .quote-form { padding: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .full { grid-column: 1 / -1; }
+  .hp { display: none; }
+  .note { font-size: 14px; color: var(--text); }
+  .note:empty { display: none; }
+  @media (max-width: 520px) { .quote-form { padding: 22px; } }
+</style>
+
+<script>
+  import site from '../data/site.json';
+  document.querySelectorAll<HTMLFormElement>('.quote-form').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      if (form.dataset.hasKey === 'true') return;
+      // No form service configured yet: open the visitor's email app instead.
+      e.preventDefault();
+      const d = new FormData(form);
+      const body = ['name', 'company', 'email', 'phone', 'service', 'message']
+        .map((k) => `${k[0].toUpperCase() + k.slice(1)}: ${d.get(k) ?? ''}`).join('\n');
+      const note = form.querySelector('.note');
+      if (site.email) {
+        location.href = `mailto:${site.email}?subject=${encodeURIComponent('Quote request')}&body=${encodeURIComponent(body)}`;
+      } else if (note) {
+        note.textContent = 'Online requests are being set up. Please contact us by phone or email for now.';
+      }
+    });
+  });
+</script>

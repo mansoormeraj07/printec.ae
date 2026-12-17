@@ -1,0 +1,10 @@
+---
+// Shows a real photo when `src` is set; otherwise a branded panel, so the site
+// never shows an empty placeholder. Add photos under public/images/ and set the path.
+interface Props { src?: string; alt?: string; ratio?: string; class?: string }
+const { src = '', alt = '', ratio = '4 / 3', class: cls = '' } = Astro.props;
+---
+<div class={`media ${cls}`} style={`aspect-ratio: ${ratio}`}>
+  {src ? <img class="photo" src={src} alt={alt} loading="lazy" decoding="async" /> : <img class="mark" src="/mark-white.svg" alt="" aria-hidden="true" />}
+  <slot />
+</div>

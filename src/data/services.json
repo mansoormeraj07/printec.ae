@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "printing-solutions",
+    "number": "01",
+    "title": "Printing Solutions",
+    "navTitle": "Printing Solutions",
+    "tagline": "The right printers and supplies, installed and supported.",
+    "summary": "Printers, MFPs and scanners, genuine toners and inks, accessories, installation and support.",
+    "intro": "From a single office printer to a fleet of multifunction devices, we help you choose the right equipment, keep it supplied with genuine and compatible consumables, and keep it running with our own technicians.",
+    "image": "",
+    "items": [
+      { "title": "Printers, MFPs and Scanners", "text": "Office printers, multifunction devices and scanners matched to your print volumes and workflows." },
+      { "title": "Printer and MFP Sales", "text": "New devices from leading brands, supplied with setup and user training." },
+      { "title": "Genuine Toners and Ink Cartridges", "text": "Original and quality compatible cartridges for all major printer brands, with clear warranties." },
+      { "title": "Printing Accessories and Supplies", "text": "Drums, fusers, maintenance kits, paper and the accessories your devices need." },
+      { "title": "Business Printing Solutions", "text": "Secure printing, scan-to-email and scan-to-cloud, and print policies that reduce waste." },
+      { "title": "Installation, Maintenance and Technical Support", "text": "Professional installation, repairs and preventive maintenance by our in-house technicians." }
+    ]
+  },
+  {
+    "slug": "managed-print-services",
+    "number": "02",
+    "title": "Managed Print Services",
+    "navTitle": "Managed Print Services",
+    "tagline": "Smarter Printing. Lower Costs. Greater Control.",
+    "summary": "Fleet management, leasing, cost-per-page plans, monitoring and proactive maintenance.",
+    "intro": "We help businesses manage their printing environments efficiently, improve productivity and reduce operational costs. We take over the day-to-day running of your print fleet under one predictable plan.",
+    "image": "",
+    "items": [
+      { "title": "Print Fleet Management", "text": "One partner looking after every printer and MFP across your offices." },
+      { "title": "Printer Leasing and Rental", "text": "Use the devices you need without large upfront investment." },
+      { "title": "Genuine Consumables", "text": "Toners and supplies delivered before you run out." },
+      { "title": "Preventive and Corrective Maintenance", "text": "Scheduled servicing and fast repairs to keep downtime low." },
+      { "title": "Cost-per-Page Solutions", "text": "Pay a clear rate per printed page, with service and supplies included." },
+      { "title": "Remote and Onsite Support", "text": "Remote troubleshooting first, technicians on site when needed." },
+      { "title": "Print Monitoring and Reporting", "text": "Visibility of usage by device and department." },
+      { "title": "Print Cost Optimization", "text": "Ongoing recommendations to consolidate devices and cut waste." }
+    ]
+  },
+  {
+    "slug": "document-management",
+    "number": "03",
+    "title": "Document Management Services",
+    "navTitle": "Document Management",
+    "tagline": "Transforming Documents into Digital Business Assets.",
+    "summary": "Scanning, digitisation, archiving, workflow automation and secure records management.",
+    "intro": "We turn paper archives and scattered files into a secure, searchable digital system, with access control, approval workflows, retention rules and backup built in.",
+    "image": "",
+    "items": [
+      { "title": "Document Scanning and Digitization", "text": "High-volume scanning of paper records, at your site or ours." },
+      { "title": "Document Archiving and Electronic Storage", "text": "Organised digital archives that replace physical storage." },
+      { "title": "Document Management Systems", "text": "Implementation of a central DMS for your teams." },
+      { "title": "Document Indexing and Classification", "text": "Structured metadata so every file can be found." },
+      { "title": "Document Retrieval and Search", "text": "Fast search across your whole archive." },
+      { "title": "Workflow and Approval Automation", "text": "Digital approvals and routing instead of paper trails." },
+      { "title": "Secure Document Storage and Access Control", "text": "Permissions that control who can see and edit each record." },
+      { "title": "Records Management and Retention", "text": "Retention policies applied consistently across your records." },
+      { "title": "Document Backup and Recovery", "text": "Protected copies so your records survive any incident." }
+    ]
+  },
+  {
+    "slug": "it-solutions",
+    "number": "04",
+    "title": "IT Solutions & Services",
+    "navTitle": "IT Solutions",
+    "tagline": "Complete IT Solutions. Reliable Business Technology.",
+    "summary": "AMC support, networks, cabling, CCTV, access control, servers, cloud and web.",
+    "intro": "We design, install and support the IT infrastructure your business depends on, from cabling and networks to servers, security systems, cloud services and your website.",
+    "image": "",
+    "groups": [
+      { "title": "Infrastructure", "items": ["Network Design and Implementation", "Structured Cabling", "Server and Storage Solutions", "IT Infrastructure and Consultancy"] },
+      { "title": "Security & Support", "items": ["CCTV and Surveillance Solutions", "Access Control Systems", "Network Security and Wireless Solutions", "IT Support and Annual Maintenance Contracts (AMC)"] },
+      { "title": "Cloud & Web", "items": ["Cloud Solutions", "Website Design and Development", "Web Hosting and Email Hosting", "Hardware and Software Solutions"] }
+    ],
+    "items": [
+      { "title": "IT Support and Annual Maintenance Contracts (AMC)", "text": "Planned maintenance and responsive support under one annual contract." },
+      { "title": "Network Design and Implementation", "text": "Reliable wired and wireless networks designed for your office." },
+      { "title": "Structured Cabling", "text": "Neat, labelled, standards-based cabling for data and voice." },
+      { "title": "CCTV and Surveillance Solutions", "text": "IP camera systems with recording and remote viewing." },
+      { "title": "Access Control Systems", "text": "Card, PIN and biometric access for doors and areas." },
+      { "title": "Server and Storage Solutions", "text": "Servers, NAS and storage sized for your workloads." },
+      { "title": "Cloud Solutions", "text": "Microsoft 365, cloud backup and hosted services, set up and managed." },
+      { "title": "Website Design and Development", "text": "Professional business websites built for speed and search." },
+      { "title": "Web Hosting and Email Hosting", "text": "Dependable hosting and business email on your domain." },
+      { "title": "Hardware and Software Solutions", "text": "PCs, laptops, peripherals and licensed software." },
+      { "title": "IT Infrastructure and Consultancy", "text": "Advice and planning for upgrades, moves and new offices." },
+      { "title": "Network Security and Wireless Solutions", "text": "Firewalls, secure Wi-Fi and protection for your network." }
+    ]
+  }
+]

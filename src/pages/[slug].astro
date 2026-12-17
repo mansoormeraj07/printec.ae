@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import QuoteSection from '../components/QuoteSection.astro';
+import services from '../data/services.json';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+const { service } = Astro.props;
+const others = services.filter((s) => s.slug !== service.slug);
+---
+<Base title={service.title} description={`${service.tagline} ${service.intro}`}>
+  <section class="page-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="w split">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>{service.navTitle}</span></nav>
+        <p class="eyebrow">{service.number} · {service.title}</p>
+        <h1 class="h-lg" style="font-size: clamp(36px, 5vw, 60px)">{service.tagline}</h1>
+        <p class="lead" style="margin-top: 24px">{service.intro}</p>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 36px">
+          <a href="#quote" class="btn btn-primary">Request a Quote</a>
+          <a href="#details" class="btn btn-glass">What’s included</a>
+        </div>
+      </div>
+      <Media src={service.image} alt={service.title} ratio="5 / 4" />
+    </div>
+  </section>
+
+  <section id="details" class="section alt">
+    <div class="w">
+      <h2 class="h-lg" style="margin-bottom: 44px">What’s included</h2>
+      <div class="grid items">
+        {service.items.map((i, idx) => (
+          <div class="g item reveal">
+            <span class="n">{String(idx + 1).padStart(2, '0')}</span>
+            <h3>{i.title}</h3>
+            <p>{i.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="w">
+      <h2 class="h-md" style="margin-bottom: 24px">Other services</h2>
+      <div class="grid others">
+        {others.map((o) => (
+          <a href={`/${o.slug}`} class="g other"><strong>{o.title}</strong><span>{o.summary}</span><span class="more">Learn more →</span></a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <QuoteSection selected={service.slug} />
+</Base>
+
+<style>
+  .page-hero { position: relative; overflow: hidden; margin-top: -88px; padding: 168px 0 96px; }
+  .page-hero .glow { background: radial-gradient(55% 70% at 85% 20%, #1e47a0 0%, rgba(30,71,160,0) 70%); }
+  .crumbs { font-size: 14px; margin-bottom: 18px; color: var(--muted); }
+  .crumbs a { color: var(--text); }
+  .items { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .item { padding: 28px; }
+  .item .n { font-weight: 800; color: var(--orange-text); font-size: 14px; }
+  .item h3 { font-size: 19px; margin: 8px 0; line-height: 1.3; }
+  .item p { font-size: 15px; }
+  .others { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .other { padding: 24px; color: var(--text); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .other strong { color: #fff; font-size: 18px; }
+  .more { color: var(--orange-text); font-weight: 700; font-size: 14px; margin-top: 6px; }
+  @media (max-width: 760px) { .page-hero { padding: 132px 0 64px; } }
+</style>
