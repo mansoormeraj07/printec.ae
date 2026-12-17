@@ -39,6 +39,12 @@ Without a key, the form opens the visitor's email app addressed to `email` from 
 
 Security headers and caching are set in `public/_headers`. Netlify or Vercel also work with the same settings.
 
+## Hosting on cPanel (Apache)
+
+1. `npm run build` (or use the ready zip), then upload everything inside `dist/` to `public_html`.
+2. `.htaccess` (included) gives clean URLs (`/about`), the 404 page, caching and security headers.
+3. Turn on SSL and "Force HTTPS Redirect" in cPanel → Domains.
+
 ## Local development
 
 ```bash
