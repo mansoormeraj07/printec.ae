@@ -16,10 +16,10 @@ ErrorDocument 404 /404.html
 
   # After the first save in the admin panel, pages come from the saved content.
   RewriteCond %{DOCUMENT_ROOT}/uploads/.live -f
-  RewriteRule ^(about|contact|sitemap\.xml)?/?$ page.php [L]
+  RewriteRule ^(about|contact|thank-you|404|sitemap\.xml)?/?$ page.php [L]
   RewriteCond %{DOCUMENT_ROOT}/uploads/.live -f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} !^/(thank-you|404|admin)/?$
+  RewriteCond %{REQUEST_URI} !^/admin/?$
   RewriteRule ^[a-z0-9-]+(/[a-z0-9-]+)?/?$ page.php [L]
 
   # Until then, serve the ready-made pages: /about -> about.html

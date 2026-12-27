@@ -1,6 +1,7 @@
 <?php
-// Printec admin panel: services, sub-services and their images.
+// Printec admin panel: services, website sections, images and quote requests.
 require __DIR__ . '/../app/lib.php';
+require __DIR__ . '/../app/schema.php';
 
 const RESERVED = ['about', 'contact', 'admin', 'app', 'pages', 'images', 'uploads', 'assets', 'thank-you', '404', 'index', 'page', 'cgi-bin', 'webmail', 'cpanel'];
 const MAX_UPLOAD = 12 * 1024 * 1024;
@@ -56,19 +57,9 @@ function new_password(): string {
     return $p;
 }
 /** Stops password guessing: 6 wrong tries lock an address for 15 minutes. */
-function attempts(string $action): void {
-    $file = data_dir() . '/attempts.php';
-    $lock = fopen(data_dir() . '/.attempts.lock', 'c');
-    flock($lock, LOCK_EX);
-    $all = array_filter(read_store($file) ?? [], function ($a) { return $a['until'] > time(); });
-    $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '');
-    $blocked = ($all[$ip]['n'] ?? 0) >= 6;
-    if ($action === 'clear') unset($all[$ip]);
+function check_tries(): void {
     // Counted before the password is checked, so parallel tries cannot slip through.
-    elseif (!$blocked) $all[$ip] = ['n' => ($all[$ip]['n'] ?? 0) + 1, 'until' => time() + 900];
-    write_store($file, $all);
-    flock($lock, LOCK_UN);
-    if ($action === 'try' && $blocked) throw new UserError('Too many wrong tries. Please wait 15 minutes and try again.');
+    if (!allow_try('attempts', 6, 900)) throw new UserError('Too many wrong tries. Please wait 15 minutes and try again.');
 }
 
 // ---------- images ----------
@@ -127,13 +118,59 @@ function save_service(string $slug): string {
     ];
     if ($slug !== '') index_or_fail(load_services(), $slug);
     $image = handle_image(post('current_image', 300));
-    update_services(function (array $all) use (&$slug, $in, $image) {
+    update_store('services', function (array $all) use (&$slug, $in, $image) {
         if ($slug === '') {
             $slug = unique_slug($in['title'], $all, RESERVED);
             $all[] = ['slug' => $slug, 'items' => []];
         }
         $k = index_or_fail($all, $slug);
         $all[$k] = array_merge($all[$k], $in, ['image' => checked_image($image)]);
+        return $all;
+    });
+    return $slug;
+}
+/** Reads the submitted fields of a website section or one of its items. */
+function read_fields(array $fields): array {
+    $out = [];
+    foreach ($fields as $name => [$type, $label, $o]) {
+        $max = $o['max'] ?? 200;
+        if ($type === 'image') continue;
+        if ($type === 'lines') {
+            $out[$name] = array_slice(array_values(array_filter(array_map('trim', explode("\n", post($name, 2000))), 'strlen')), 0, $o['count'] ?? 12);
+            continue;
+        }
+        $v = !empty($o['req']) ? required($name, $label, $max) : post($name, $max);
+        if ($type === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) throw new UserError("$label: please enter a valid email address.");
+        if ($type === 'link' && $v !== '' && !preg_match('~^(/(?!/)|#|https?://|mailto:|tel:)[^\s"<>]*$~i', $v)) throw new UserError("$label: please start with /, # or https://");
+        $out[$name] = $v;
+    }
+    // Last, so that nothing is uploaded when another field has a mistake.
+    if (isset($fields['image'])) $out['image'] = checked_image(handle_image(post('current_image', 300)));
+    return $out;
+}
+function section_or_fail(string $section, bool $items = false): array {
+    $def = schema()[$section] ?? null;
+    if ($def === null || ($items && !isset($def['items']))) throw new UserError('This section does not exist.');
+    return $def;
+}
+function save_section(string $section): void {
+    $in = read_fields(section_or_fail($section)['fields']);
+    update_store('content', function (array $all) use ($section, $in) {
+        $all[$section] = array_merge($all[$section], $in);
+        return $all;
+    });
+}
+function save_item(string $section, string $slug): string {
+    $def = section_or_fail($section, true);
+    if ($slug !== '') index_or_fail(load_content()[$section]['items'], $slug);
+    $in = read_fields($def['items']) + ['hidden' => !isset($_POST['visible'])];
+    update_store('content', function (array $all) use ($section, &$slug, $in) {
+        if ($slug === '') {
+            $slug = unique_slug($in['title'], $all[$section]['items']);
+            $all[$section]['items'][] = ['slug' => $slug];
+        }
+        $k = index_or_fail($all[$section]['items'], $slug);
+        $all[$section]['items'][$k] = array_merge($all[$section]['items'][$k], $in);
         return $all;
     });
     return $slug;
@@ -148,7 +185,7 @@ function save_sub(string $parent, string $slug): string {
     $s = $services[index_or_fail($services, $parent)];
     if ($slug !== '') index_or_fail($s['items'], $slug);
     $image = handle_image(post('current_image', 300));
-    update_services(function (array $all) use ($parent, &$slug, $in, $image) {
+    update_store('services', function (array $all) use ($parent, &$slug, $in, $image) {
         $k = index_or_fail($all, $parent);
         if ($slug === '') {
             $slug = unique_slug($in['title'], $all[$k]['items']);
@@ -162,7 +199,7 @@ function save_sub(string $parent, string $slug): string {
 }
 /** Only images that belong to this website are accepted. */
 function checked_image(string $p): string {
-    return preg_match('~^/(uploads|images/services)/[A-Za-z0-9_-]+\.(jpg|png|webp)$~', $p) && is_file(site_root() . $p) ? $p : '';
+    return preg_match('~^/(uploads|images/services|images/home)/[A-Za-z0-9_-]+\.(jpg|png|webp)$~', $p) && is_file(site_root() . $p) ? $p : '';
 }
 function change_list(array $list, string $slug, string $do): array {
     $k = index_or_fail($list, $slug);
@@ -184,21 +221,21 @@ try {
         if (!hash_equals($_SESSION['csrf'], is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : '')) throw new UserError('This page was open for too long. Please try again.');
         $do = post('do');
         if ($do === 'setup' && !$has_account) {
-            attempts('try');
+            check_tries();
             $code = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', post('code')));
             if (!hash_equals(SETUP_CODE_SHA256, hash('sha256', $code))) throw new UserError('The setup code is not correct.');
             $a = ['user' => required('user', 'Username', 60), 'password' => password_hash(new_password(), PASSWORD_BCRYPT)];
             write_store(account_file(), $a);
-            attempts('clear');
+            clear_tries('attempts');
             start_login($a);
             go('', 'Welcome. Your admin account is ready.');
         }
         if ($do === 'login' && $has_account) {
-            attempts('try');
+            check_tries();
             $a = account();
             $ok = password_verify(is_string($_POST['password'] ?? null) ? $_POST['password'] : '', $a['password']);
             if (!$ok || !hash_equals(strtolower($a['user']), strtolower(post('user', 60)))) throw new UserError('The username or password is not correct.');
-            attempts('clear');
+            clear_tries('attempts');
             start_login($a);
             go();
         }
@@ -210,9 +247,9 @@ try {
                 go();
             case 'password':
                 $a = account();
-                attempts('try');
+                check_tries();
                 if (!password_verify(is_string($_POST['old'] ?? null) ? $_POST['old'] : '', $a['password'])) throw new UserError('The current password is not correct.');
-                attempts('clear');
+                clear_tries('attempts');
                 $a['password'] = password_hash(new_password(), PASSWORD_BCRYPT);
                 write_store(account_file(), $a);
                 start_login($a);
@@ -226,13 +263,39 @@ try {
             case 'up': case 'down': case 'toggle': case 'delete':
                 $service = post('service');
                 $sub = post('sub');
-                update_services(function (array $all) use ($service, $sub, $do) {
+                $section = post('section');
+                $done = ['delete' => 'Deleted.', 'toggle' => 'Updated.', 'up' => 'Order updated.', 'down' => 'Order updated.'][$do];
+                if ($section !== '') {
+                    section_or_fail($section, true);
+                    update_store('content', function (array $all) use ($section, $sub, $do) {
+                        $all[$section]['items'] = change_list($all[$section]['items'], $sub, $do);
+                        return $all;
+                    });
+                    go('view=section&section=' . rawurlencode($section) . '#items', $done);
+                }
+                update_store('services', function (array $all) use ($service, $sub, $do) {
                     if ($sub === '') return change_list($all, $service, $do);
                     $k = index_or_fail($all, $service);
                     $all[$k]['items'] = change_list($all[$k]['items'], $sub, $do);
                     return $all;
                 });
-                go($sub === '' ? '' : 'view=service&service=' . rawurlencode($service) . '#subs', ['delete' => 'Deleted.', 'toggle' => 'Updated.', 'up' => 'Order updated.', 'down' => 'Order updated.'][$do]);
+                go($sub === '' ? 'view=services' : 'view=service&service=' . rawurlencode($service) . '#subs', $done);
+            case 'save_section':
+                save_section($get('section'));
+                go('view=section&section=' . rawurlencode($get('section')), 'Saved. The website is updated.');
+            case 'save_item':
+                $slug = save_item($get('section'), $get('item'));
+                go('view=item&section=' . rawurlencode($get('section')) . '&item=' . rawurlencode($slug), 'Saved. The website is updated.');
+            case 'request_done': case 'request_delete':
+                with_lock('requests.lock', function () use ($do) {
+                    $file = data_dir() . '/requests.php';
+                    $all = read_store($file) ?? [];
+                    $k = index_or_fail($all, post('request'));
+                    if ($do === 'request_delete') array_splice($all, $k, 1);
+                    else $all[$k]['done'] = empty($all[$k]['done']);
+                    write_store($file, $all);
+                });
+                go('view=requests', $do === 'request_delete' ? 'Deleted.' : 'Updated.');
         }
         go();
     }
@@ -256,27 +319,53 @@ function field(string $name, string $label, string $value, string $hint = '', in
         . ($rows ? "<textarea $a rows=\"$rows\">" . "\n" . e($value) . '</textarea>' : "<input type=\"text\" $a value=\"" . e($value) . '">')
         . ($hint !== '' ? '<small id="h-' . $name . '">' . e($hint) . '</small>' : '') . '</div>';
 }
-function image_field(string $image): string {
+function image_field(string $image, string $hint = ''): string {
     return '<div class="field image-field"><span class="label">Image</span><div class="preview' . ($image === '' ? ' empty' : '') . '"><img id="preview" alt="" ' . ($image !== '' ? 'src="' . e($image) . '"' : 'hidden') . '><span>No image yet</span></div>'
         . '<input type="hidden" name="current_image" value="' . e($image) . '">'
         . '<label class="btn" for="image">Choose image</label><input class="file" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">'
-        . '<small id="image-note">JPG, PNG or WebP. A wide photo looks best (for example 1200 × 800).</small>'
+        . '<small id="image-note">JPG, PNG or WebP. A wide photo looks best (for example 1200 × 800).' . ($hint !== '' ? ' ' . e($hint) : '') . '</small>'
         . ($image !== '' ? '<label class="check"><input type="checkbox" name="remove_image" value="1"> Remove this image</label>' : '') . '</div>';
 }
-function row(array $x, string $edit, string $service, string $sub, bool $first, bool $last, string $meta, string $csrf): string {
+/** One line in a list. $ids are the hidden form values that identify the item. */
+function row(array $x, string $edit, array $ids, bool $first, bool $last, string $meta, string $csrf, bool $pic = true): string {
+    $hidden = '';
+    foreach ($ids as $k => $id) $hidden .= '<input type="hidden" name="' . $k . '" value="' . e($id) . '">';
     $b = function (string $do, string $label, string $text, bool $off = false, string $attr = '') {
         return '<button class="btn small" name="do" value="' . $do . '" aria-label="' . e($label) . '"' . ($off ? ' disabled' : '') . $attr . '>' . $text . '</button>';
     };
     $t = $x['title'];
-    return '<li class="row' . (!empty($x['hidden']) ? ' off' : '') . '"><a class="pic" href="' . e($edit) . '" tabindex="-1" aria-hidden="true">' . (!empty($x['image']) ? '<img src="' . e($x['image']) . '" alt="" loading="lazy">' : '<span>No image</span>') . '</a>'
+    return '<li class="row' . (!empty($x['hidden']) ? ' off' : '') . ($pic ? '' : ' nopic') . '">' . (!$pic ? '' : '<a class="pic" href="' . e($edit) . '" tabindex="-1" aria-hidden="true">' . (!empty($x['image']) ? '<img src="' . e($x['image']) . '" alt="" loading="lazy">' : '<span>No image</span>') . '</a>')
         . '<div class="info"><a href="' . e($edit) . '"><strong>' . e($t) . '</strong></a><span>' . e($meta) . (!empty($x['hidden']) ? ' <em>Hidden</em>' : '') . '</span></div>'
-        . '<form method="post" action="/admin/" class="tools">' . $csrf . '<input type="hidden" name="service" value="' . e($service) . '"><input type="hidden" name="sub" value="' . e($sub) . '">'
+        . '<form method="post" action="/admin/" class="tools">' . $csrf . $hidden
         . '<a class="btn small main" href="' . e($edit) . '">Edit</a>' . $b('up', "Move $t up", '↑', $first) . $b('down', "Move $t down", '↓', $last)
         . $b('toggle', (!empty($x['hidden']) ? 'Show ' : 'Hide ') . $t, !empty($x['hidden']) ? 'Show' : 'Hide')
         . $b('delete', "Delete $t", 'Delete', false, ' data-confirm="Delete “' . e($t) . '”? This cannot be undone here."') . '</form></li>';
 }
 
-$title = 'Services';
+/** Form fields for a section or item. The image goes in the right column. */
+function form_columns(array $fields, callable $val, string $image, array $content, string $extra = ''): string {
+    $left = '';
+    $right = '';
+    foreach ($fields as $name => [$type, $label, $o]) {
+        $hint = $o['hint'] ?? '';
+        if ($type === 'image') {
+            $right .= image_field($image, $hint);
+        } elseif ($type === 'icon' || $type === 'category') {
+            $options = $type === 'icon'
+                ? ['shield' => 'Shield', 'tool' => 'Tools', 'coin' => 'Money', 'user' => 'Person', 'link' => 'Link', 'print' => 'Printer', 'scan' => 'Scanner', 'drop' => 'Ink drop', 'box' => 'Box', 'doc' => 'Document', 'net' => 'Network', 'cloud' => 'Cloud', 'chart' => 'Chart', 'search' => 'Search', 'flow' => 'Workflow', 'eye' => 'Eye', 'phone' => 'Phone', 'mail' => 'Mail', 'chat' => 'Chat', 'clock' => 'Clock', 'pin' => 'Map pin']
+                : array_column(array_filter($content['categories']['items'], function ($c) { return $c['link'] === ''; }), 'title', 'slug') + ['' => 'None'];
+            $h = '';
+            foreach ($options as $k => $t) $h .= '<option value="' . e((string) $k) . '"' . ((string) $k === $val($name) ? ' selected' : '') . '>' . e($t) . '</option>';
+            $left .= '<div class="field"><label for="f-' . $name . '">' . e($label) . '</label><select id="f-' . $name . '" name="' . $name . '">' . $h . '</select>' . ($hint !== '' ? '<small>' . e($hint) . '</small>' : '') . '</div>';
+        } else {
+            $left .= field($name, $label, $val($name), $hint, $type === 'lines' ? 2000 : ($o['max'] ?? 200), $type === 'area' || $type === 'lines' ? ($o['rows'] ?? 4) : 0, !empty($o['req']));
+        }
+    }
+    $right .= $extra;
+    return $right === '' ? '<div class="single">' . $left . '</div>' : '<div class="cols"><div>' . $left . '</div><div>' . $right . '</div></div>';
+}
+
+$title = 'Dashboard';
 $body = '';
 if (!$in) {
     if (empty($has_account)) {
@@ -297,7 +386,7 @@ if (!$in) {
     $k = find_index($services, $get('service'));
     $s = $k === null ? null : $services[$k];
     // After an error, show what was typed instead of the saved text.
-    $typed = $error !== '' && in_array($_POST['do'] ?? '', ['save_service', 'save_sub'], true);
+    $typed = $error !== '' && in_array($_POST['do'] ?? '', ['save_service', 'save_sub', 'save_section', 'save_item'], true);
     $val = function (array $x, string $key) use ($typed) {
         if ($typed) return is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
         return is_array($x[$key] ?? '') ? implode("\n", $x[$key]) : (string) ($x[$key] ?? '');
@@ -315,7 +404,7 @@ if (!$in) {
     } elseif ($view === 'service' && ($s || $get('service') === '')) {
         $x = $s ?? [];
         $title = $s ? $s['title'] : 'Add a service';
-        $body = '<p class="back"><a href="/admin/">← All services</a></p><div class="head"><h1>' . e($title) . '</h1>' . ($s && empty($s['hidden']) ? '<a class="btn" href="/' . e($s['slug']) . '" target="_blank" rel="noopener">View page</a>' : '') . '</div>'
+        $body = '<p class="back"><a href="/admin/?view=services">← Services</a></p><div class="head"><h1>' . e($title) . '</h1>' . ($s && empty($s['hidden']) ? '<a class="btn" href="/' . e($s['slug']) . '" target="_blank" rel="noopener">View page</a>' : '') . '</div>'
             . '<form method="post" enctype="multipart/form-data" action="/admin/?view=service&amp;service=' . e($s['slug'] ?? '') . '" class="card edit">' . $csrf . '<input type="hidden" name="do" value="save_service">'
             . '<div class="cols"><div>' . field('title', 'Name', $val($x, 'title'), '', 90, 0, true) . field('tagline', 'Tagline', $val($x, 'tagline'), 'One line under the name.', 160)
             . field('summary', 'Short summary', $val($x, 'summary'), 'Shown on cards and in Google results.', 220, 2, true) . field('intro', 'Description', $val($x, 'intro'), 'Leave an empty line to start a new paragraph.', 1500, 6, true)
@@ -325,7 +414,7 @@ if (!$in) {
             $n = count($s['items']);
             $body .= '<div class="head" id="subs"><h2>Sub-services <span class="count">' . $n . '</span></h2><a class="btn main" href="/admin/?view=sub&amp;service=' . e($s['slug']) . '">+ Add sub-service</a></div>';
             $rows = '';
-            foreach ($s['items'] as $j => $i) $rows .= row($i, '/admin/?view=sub&service=' . $s['slug'] . '&sub=' . $i['slug'], $s['slug'], $i['slug'], $j === 0, $j === $n - 1, $i['text'], $csrf);
+            foreach ($s['items'] as $j => $i) $rows .= row($i, '/admin/?view=sub&service=' . $s['slug'] . '&sub=' . $i['slug'], ['service' => $s['slug'], 'sub' => $i['slug']], $j === 0, $j === $n - 1, $i['text'], $csrf);
             $body .= $rows !== '' ? '<ul class="rows">' . $rows . '</ul>' : '<p class="card">No sub-services yet. Add the first one.</p>';
         }
     } elseif ($view === 'sub' && $s) {
@@ -339,12 +428,67 @@ if (!$in) {
             . '<div class="cols"><div>' . field('title', 'Name', $val($x, 'title'), '', 90, 0, true) . field('text', 'Short text', $val($x, 'text'), 'Shown on the card and in Google results.', 220, 2, true)
             . field('details', 'Description', $val($x, 'details'), 'Leave an empty line to start a new paragraph.', 4000, 7) . field('points', 'Key points', $val($x, 'points'), 'One point per line, up to 12.', 1500, 5)
             . '</div><div>' . image_field($image($x)) . $check($x) . '</div></div><div class="save"><button class="btn main">Save</button></div></form>';
+    } elseif (($view === 'section' || $view === 'item') && isset(schema()[$get('section')])) {
+        $section = $get('section');
+        $def = schema()[$section];
+        $content = load_content();
+        $data = $content[$section];
+        $url = '/admin/?view=section&section=' . $section;
+        $back = function (string $u, string $t) { return '<p class="back"><a href="' . e($u) . '">← ' . e($t) . '</a></p>'; };
+        $form = function (string $action, string $do, string $inner) use ($csrf) {
+            return '<form method="post" enctype="multipart/form-data" action="' . e($action) . '" class="card edit">' . $csrf . '<input type="hidden" name="do" value="' . $do . '">' . $inner . '<div class="save"><button class="btn main">Save</button></div></form>';
+        };
+        $k = $view === 'item' && isset($def['items']) ? find_index($data['items'], $get('item')) : null;
+        if ($view === 'item' && isset($def['items']) && ($k !== null || $get('item') === '')) {
+            $x = $k === null ? [] : $data['items'][$k];
+            $title = $x['title'] ?? 'Add ' . $def['item'];
+            $body = $back($url . '#items', $def['name']) . '<div class="head"><h1>' . e($title) . '</h1></div>'
+                . $form('/admin/?view=item&section=' . $section . '&item=' . ($x['slug'] ?? ''), 'save_item', form_columns($def['items'], function ($n) use ($val, $x) { return $val($x, $n); }, $image($x), $content, $check($x)));
+        } else {
+            $title = $def['name'];
+            $body = $back('/admin/', 'Dashboard') . '<div class="head"><h1>' . e($title) . '</h1></div>';
+            if ($def['fields']) $body .= $form($url, 'save_section', form_columns($def['fields'], function ($n) use ($val, $data) { return $val($data, $n); }, $image($data), $content));
+            if (isset($def['items'])) {
+                $n = count($data['items']);
+                $body .= '<div class="head" id="items"><h2>List <span class="count">' . $n . '</span></h2><a class="btn main" href="/admin/?view=item&amp;section=' . $section . '">+ Add ' . e($def['item']) . '</a></div>';
+                $names = array_column($content['categories']['items'], 'title', 'slug');
+                $rows = '';
+                foreach ($data['items'] as $j => $x) {
+                    $meta = $section === 'products' ? ($names[$x['category']] ?? 'No category') : ($x['text'] ?? '');
+                    $rows .= row($x, '/admin/?view=item&section=' . $section . '&item=' . $x['slug'], ['section' => $section, 'sub' => $x['slug']], $j === 0, $j === $n - 1, $meta, $csrf, isset($def['items']['image']));
+                }
+                $body .= $rows !== '' ? '<ul class="rows">' . $rows . '</ul>' : '<p class="card">Nothing here yet. Add the first one.</p>';
+            }
+        }
+    } elseif ($view === 'requests') {
+        $title = 'Quote requests';
+        $requests = read_store(data_dir() . '/requests.php') ?? [];
+        $body = '<p class="back"><a href="/admin/">← Dashboard</a></p><div class="head"><h1>Quote requests</h1></div>';
+        if (load_content()['contact']['quoteEmail'] === '') $body .= '<p class="msg">To get these by email too, add an address under <a href="/admin/?view=section&amp;section=contact">Contact details</a>.</p>';
+        foreach ($requests as $q) {
+            $t = (new DateTime('@' . $q['time']))->setTimezone(new DateTimeZone('Asia/Dubai'))->format('j M Y, g:i A');
+            $body .= '<article class="card request' . (!empty($q['done']) ? ' done' : '') . '"><div class="head"><div><h2>' . e($q['name']) . ($q['company'] !== '' ? ' <span class="count">' . e($q['company']) . '</span>' : '') . '</h2><span class="meta">' . e($t . ' (UAE) · ' . $q['service']) . (!empty($q['done']) ? ' · Done' : '') . '</span></div>'
+                . '<form method="post" action="/admin/?view=requests" class="tools">' . $csrf . '<input type="hidden" name="request" value="' . e($q['slug']) . '"><button class="btn small" name="do" value="request_done">' . (!empty($q['done']) ? 'Mark as new' : 'Mark as done') . '</button><button class="btn small" name="do" value="request_delete" data-confirm="Delete the request from ' . e($q['name']) . '? This cannot be undone.">Delete</button></form></div>'
+                . '<p><a href="mailto:' . e($q['email']) . '">' . e($q['email']) . '</a> · <a href="tel:' . e(preg_replace('/[^+0-9]/', '', $q['phone'])) . '">' . e($q['phone']) . '</a></p>'
+                . ($q['list'] !== '' ? '<h3>Quote list</h3><p>' . nl2br(e($q['list'])) . '</p>' : '') . ($q['message'] !== '' ? '<h3>Message</h3><p>' . nl2br(e($q['message'])) . '</p>' : '') . '</article>';
+        }
+        if (!$requests) $body .= '<p class="card">No requests yet. They appear here when someone sends the form on the website.</p>';
+    } elseif ($view !== 'services') {
+        $body = '<div class="head"><h1>Dashboard</h1></div>';
+        $new = count(array_filter(read_store(data_dir() . '/requests.php') ?? [], function ($q) { return empty($q['done']); }));
+        $tile = function (string $u, string $t, string $d) { return '<li><a href="' . e($u) . '"><strong>' . e($t) . '</strong><span>' . e($d) . '</span></a></li>'; };
+        $body .= '<ul class="menu">' . $tile('/admin/?view=requests', 'Quote requests', $new === 0 ? 'No new requests.' : ($new === 1 ? '1 new request.' : "$new new requests."))
+            . $tile('/admin/?view=services', 'Services', 'Services, sub-services and their images.') . '</ul>';
+        $groups = [];
+        foreach (schema() as $key => $def) $groups[$def['group']] = ($groups[$def['group']] ?? '') . $tile('/admin/?view=section&section=' . $key, $def['name'], $def['about']);
+        foreach ($groups as $g => $tiles) $body .= '<h2 class="group">' . e($g) . '</h2><ul class="menu">' . $tiles . '</ul>';
     } else {
+        $title = 'Services';
         $n = count($services);
-        $body = '<div class="head"><h1>Services</h1><a class="btn main" href="/admin/?view=service">+ Add service</a></div><ul class="rows">';
+        $body = '<p class="back"><a href="/admin/">← Dashboard</a></p><div class="head"><h1>Services</h1><a class="btn main" href="/admin/?view=service">+ Add service</a></div><ul class="rows">';
         foreach ($services as $j => $x) {
             $c = count($x['items']);
-            $body .= row($x, '/admin/?view=service&service=' . $x['slug'], $x['slug'], '', $j === 0, $j === $n - 1, $c . ($c === 1 ? ' sub-service' : ' sub-services'), $csrf);
+            $body .= row($x, '/admin/?view=service&service=' . $x['slug'], ['service' => $x['slug']], $j === 0, $j === $n - 1, $c . ($c === 1 ? ' sub-service' : ' sub-services'), $csrf);
         }
         $body .= '</ul>';
     }

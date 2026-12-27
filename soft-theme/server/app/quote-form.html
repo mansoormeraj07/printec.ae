@@ -1,0 +1,23 @@
+<section id="quote" style="padding-top:0">
+    <div class="w">
+      <div class="quote-wrap up">
+        <div>
+          <p class="eyebrow"><!--R:quoteEyebrow--></p>
+          <h2 class="h2"><!--R:quoteTitle--></h2>
+          <p class="muted" style="margin-top:14px"><!--R:quoteText--></p>
+          <ul class="contact"><!--R:contacts--></ul>
+        </div>
+        <form id="qf" method="POST" action="/quote.php">
+          <input type="hidden" name="quote_list" id="q-items" value=""><input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="qlist in full" id="qlist"><b>Your quote list</b><ul id="qitems"></ul></div>
+          <div class="f in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><label>Full name<input id="q-name" name="name" autocomplete="name" required></label></div>
+          <div class="f in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><label>Company<input id="q-company" name="company" autocomplete="organization"></label></div>
+          <div class="f in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><label>Email<input id="q-email" name="email" type="email" autocomplete="email" required></label></div>
+          <div class="f in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><label>Phone<input id="q-phone" name="phone" type="tel" autocomplete="tel" required></label></div>
+          <div class="f in full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><label>Service<select id="q-service" name="service"><!--R:options--></select></label></div>
+          <div class="f in full tall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><label>Message<textarea id="q-msg" name="message" rows="3"></textarea></label></div>
+          <button class="btn pri full" type="submit">Send request <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </section>
