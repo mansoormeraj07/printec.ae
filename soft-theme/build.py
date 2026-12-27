@@ -1,10 +1,12 @@
-import json, re, os, shutil, html
+import json, re, os, shutil, html, subprocess
 HERE=os.path.dirname(os.path.abspath(__file__))
 SRC=os.path.join(HERE,'template.html'); REPO=os.path.dirname(HERE); OUT=os.path.join(HERE,'dist')
 src=open(SRC).read()
 site=json.load(open(f'{REPO}/src/data/site.json'))
 services=json.load(open(f'{REPO}/src/data/services.json'))
 E=lambda s: html.escape(s, quote=True)
+# Regions are filled from the services content by server/app/render.php.
+R=lambda name: f'<!--R:{name}--><!--/R-->'
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(f'{OUT}/assets')
 
 # ---------- CSS ----------
@@ -30,6 +32,29 @@ css="@font-face{font-family:'Plus Jakarta Sans Variable';font-style:normal;font-
 .svc-card .more{margin-top:auto;font-weight:700;color:var(--acc);font-size:15px}
 .simple{min-height:62vh;display:flex;align-items:center}
 .simple h1{font-size:clamp(34px,4.6vw,56px);font-weight:800;max-width:820px}
+
+/* services with images */
+.photo{padding:14px;border-radius:40px;width:100%;box-shadow:9px 9px 20px var(--lo),-9px -9px 20px var(--hi)}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:28px}
+.photo.noimg,.thumb.noimg{display:grid;place-items:center;aspect-ratio:3/2;color:var(--acc)}
+.photo.noimg svg{width:96px;height:96px}.thumb.noimg svg{width:44px;height:44px}
+.thumb{border-radius:20px;overflow:hidden;box-shadow:none}
+.thumb img{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:cover}
+.svc-card .thumb{margin-bottom:8px}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:26px}
+.sub-card{display:flex;flex-direction:column;gap:18px;padding:16px;transition:color .2s}
+.sub-card .tx{display:flex;flex-direction:column;gap:8px;flex:1;padding:0 8px 8px}
+.sub-card h3{font-size:18px;line-height:1.3}.sub-card p{color:var(--muted);font-size:15px}
+.sub-card .more{margin-top:auto;padding-top:6px;font-weight:700;color:var(--acc);font-size:15px}
+.sub-card:hover h3{color:var(--acc)}
+.crumbs{padding-top:28px}.crumbs nav{display:flex;gap:4px;align-items:center;color:var(--muted)}.crumbs nav a{padding:6px 4px}
+.phero .lead+.lead{margin-top:14px}
+.subhero{padding-top:28px}.subhero .ph1{font-size:clamp(32px,4.2vw,52px)}
+.points{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+#panel .list a{display:flex;gap:10px;align-items:center;width:100%}#panel .list a:hover{color:var(--acc)}
+#panel .pic{border-radius:22px;overflow:hidden;margin-bottom:24px}#panel .pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#panel .list li{padding:0}#panel .list li::before{display:none}#panel .list a{padding:14px 18px}
+#panel .list a::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--acc)}
 
 /* ---------- phone layout ---------- */
 .mbar{display:none}
@@ -87,7 +112,14 @@ css="@font-face{font-family:'Plus Jakarta Sans Variable';font-style:normal;font-
  .card{padding:18px;display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:start;border-radius:22px}
  .card .ico{width:44px;height:44px;margin:0;grid-row:span 2}.card .ico svg{width:20px;height:20px}
  .card h3{font-size:16px;margin:2px 0 4px}.card p{font-size:14px}
- .svc-card{display:flex;padding:20px}
+ .svc-card{display:flex;padding:14px}
+ .photo{padding:10px;border-radius:28px;box-shadow:6px 6px 14px var(--lo),-6px -6px 14px var(--hi)}.photo img{border-radius:20px}
+ .subs{gap:14px}
+ .sub-card{flex-direction:row;gap:14px;padding:12px;border-radius:22px;align-items:flex-start}
+ .sub-card .thumb{flex:0 0 112px;border-radius:14px}.sub-card .thumb img,.sub-card .thumb.noimg{aspect-ratio:1}
+ .sub-card .tx{gap:4px;padding:2px 2px 2px 0}.sub-card h3{font-size:15.5px}.sub-card p{font-size:13.5px}.sub-card .more{font-size:13.5px}
+ .crumbs{padding-top:18px}.subhero{padding-top:14px}.subhero .ph1{font-size:30px}
+ #panel .list a{padding:11px 14px}
  .groups{gap:14px}.group{padding:20px}
  .pills{gap:10px}.pill{padding:9px 15px;font-size:13.5px}
  .faq details{padding:2px 18px;border-radius:20px}.faq summary{padding:13px 0;font-size:15px}
@@ -117,12 +149,10 @@ qicon=re.search(r'<a href="#quote" class="btn qbtn".*?</a>', hdr, re.S).group(0)
 qicon=qicon.replace('href="#quote"','href="/contact#quote"').replace('aria-label="Quote list"','aria-label="Your quote list"')
 QSVG=re.search(r'<svg.*?</svg>', qicon, re.S).group(0)
 menubtn=re.search(r'<button class="btn menu".*?</button>', hdr, re.S).group(0)
-NAV=[('/', 'Home','Home'),('/printing-solutions','Printing','Printing Solutions'),('/managed-print-services','Managed Print','Managed Print Services'),('/document-management','Documents','Document Management'),('/it-solutions','IT Solutions','IT Solutions'),('/about','About','About Us'),('/contact','Contact','Contact Us')]
 CATS=[('Printers','Printers'),('MFPs','Multifunction (MFP)'),('Scanners','Scanners'),('Toner & Ink','Toners &amp; Ink'),('Accessories','Accessories')]
 def catlink(f): return '/?cat='+f.replace(' ','+').replace('&','%26')+'#shop'
 def header(active, home):
-    nav=''.join(f'<a href="{u}"{" class=\"on\" aria-current=\"page\"" if u==active else ""}>{s}</a>' for u,s,_ in NAV)
-    mnav=''.join(f'<a href="{u}"{" aria-current=\"page\"" if u==active else ""}>{l}</a>' for u,_,l in NAV)
+    nav=R('nav'); mnav=R('mnav')
     cats=''.join(f'<a href="{"#shop" if home else catlink(f)}" class="up" data-f="{E(f)}">{l}</a>' for f,l in CATS)
     cats+=f'<a href="/managed-print-services" class="up">Managed Print</a><a href="/it-solutions" class="up">IT Solutions</a><a href="{"#finder" if home else "/#finder"}" class="up">Toner Finder</a>'
     return f'''<div class="strip"><span class="xm">Genuine &amp; compatible supplies · Business pricing on request · </span><b>Installation and support by our own technicians</b></div>
@@ -157,7 +187,7 @@ def contact_items():
     return ''.join(out)
 
 form_src=src[src.index('<form id="qf">'):src.index('</form>',src.index('<form id="qf">'))+7]
-def quote_section(selected='', title='Tell us what you need.'):
+def quote_section(title='Tell us what you need.'):
     f=form_src
     key=site['web3formsKey']
     hidden=('<input type="hidden" name="subject" value="New quote request from printec.ae">'
@@ -168,7 +198,7 @@ def quote_section(selected='', title='Tell us what you need.'):
     if key: hidden='<input type="hidden" name="access_key" value="'+E(key)+'">'+hidden
     attrs=f'id="qf" method="POST" data-key="{"1" if key else ""}" data-email="{E(site["email"])}"'+(' action="https://api.web3forms.com/submit"' if key else '')
     f=f.replace('<form id="qf">',f'<form {attrs}>\n          '+hidden)
-    f=re.sub(r'<select id="q-service" name="service">.*?</select>', lambda m:'<select id="q-service" name="service">'+''.join(f'<option{" selected" if s["title"]==selected else ""}>{E(s["title"])}</option>' for s in services)+'<option>Other / not sure</option></select>', f, flags=re.S)
+    f=re.sub(r'<select id="q-service" name="service">.*?</select>', lambda m:'<select id="q-service" name="service">'+R('options')+'</select>', f, flags=re.S)
     f=f.replace('autocomplete="tel">','autocomplete="tel" required>')
     f=f.replace('Send request '+ARROW,'Send request '+ARROW)
     return f'''<section id="quote" style="padding-top:0">
@@ -187,7 +217,7 @@ def quote_section(selected='', title='Tell us what you need.'):
 
 def footer():
     prod=''.join(f'<li><a href="{catlink(f)}">{l}</a></li>' for f,l in CATS)+'<li><a href="/#finder">Toner Finder</a></li>'
-    svc=''.join(f'<li><a href="/{s["slug"]}">{E(s["title"])}</a></li>' for s in services)
+    svc=R('footer')
     return f'''<footer>
   <div class="w">
     <div class="fcols up">
@@ -202,7 +232,7 @@ def footer():
 </footer>'''
 
 jsonld=json.dumps({'@context':'https://schema.org','@type':'LocalBusiness','name':site['name'],'url':site['url'],'logo':site['url']+'/logo.svg','description':site['description'],'areaServed':'AE','address':{'@type':'PostalAddress','addressCountry':'AE','streetAddress':site['address']},**({'telephone':site['phone']} if site['phone'] else {}),**({'email':site['email']} if site['email'] else {})})
-def page(path, title, desc, body, active, home=False, extra_js='', noindex=False):
+def page(path, title, desc, body, active, home=False, extra_js='', noindex=False, head=''):
     full=f'{title} | Printec UAE' if title else f'{site["name"]} | Printing, Managed Print, Document Management & IT Solutions in UAE'
     canon=site['url']+('' if path=='/' else path)
     return f'''<!DOCTYPE html>
@@ -225,6 +255,7 @@ def page(path, title, desc, body, active, home=False, extra_js='', noindex=False
 <meta property="og:image" content="{site['url']}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{jsonld}</script>
+{head}
 <script>try{{var m=localStorage.getItem('printec-mode');document.documentElement.dataset.mode=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch(e){{}}</script>
 <link rel="stylesheet" href="/assets/soft.css">
 </head>
@@ -298,88 +329,20 @@ js=js.replace("const renderP=","var renderP=")
 js=js.replace("<a href=\"#quote\">Read guide →</a>","<a href=\"${u}\">Learn more →</a>")
 js=re.sub(r"\.map\(\(\[k,t,d\]\)=>", ".map(([k,t,d],n)=>{const u=['/printing-solutions','/printing-solutions','/managed-print-services'][n];return ", js)
 js=js.replace("Learn more →</a></div>`).join('')","Learn more →</a></div>`}).join('')")
-# tabs: add details link
-slugs=json.dumps([s['slug'] for s in services])
-js=js.replace('<a href="#quote" class="btn pri" style="margin-top:28px">Get a quote</a>', '<div class="acts"><a href="/${SL_[n]}" class="btn pri">View details</a><a href="#quote" class="btn">Get a quote</a></div>')
-js="const SL_="+slugs+";\n"+js
-js=js.replace("'#services'],b:","'/managed-print-services'],b:") if False else js
-assert 'Read guide' not in js and 'Get a quote</a></div>' in js
-home_js='<script>\n{\n'+js+'}\n</script>'
+assert 'Read guide' not in js
+home_js=R('data')+'\n<script>\n{\n'+js+'}\n</script>'
 pages={}
 pages['index.html']=page('/', '', site['description'], main, '/', home=True, extra_js=home_js)
 
-# ---------- service pages ----------
+# ---------- service page shell ----------
 KW=[('scan','scan'),('digiti','scan'),('toner','drop'),('ink','drop'),('consumable','drop'),('accessor','box'),('suppl','box'),('install','tool'),('maint','tool'),('support','tool'),('amc','tool'),('cctv','eye'),('surveil','eye'),('secur','shield'),('access','shield'),('backup','shield'),('cost','coin'),('leas','coin'),('rental','coin'),('cloud','cloud'),('host','cloud'),('web','link'),('network','net'),('cabling','net'),('server','net'),('monitor','chart'),('report','chart'),('optimi','chart'),('retriev','search'),('search','search'),('index','search'),('workflow','flow'),('automat','flow'),('fleet','print'),('print','print'),('mfp','print'),('archiv','doc'),('record','doc'),('document','doc'),('hardware','box'),('consult','user')]
-def pick(t):
-    t=t.lower()
-    for k,v in KW:
-        if k in t: return v
-    return 'doc'
-mps_steps=re.search(r'<div class="steps">.*?</div>\s*</div>\s*</section>', main, re.S).group(0)
-mps_steps=mps_steps[:mps_steps.index('<div class="steps">')]+mps_steps[mps_steps.index('<div class="steps">'):]
 steps_html=re.search(r'<div class="steps">(?:(?!</section>).)*?</div>\s*(?=</div>\s*</section>)', main, re.S).group(0)
-for s in services:
-    others=[o for o in services if o['slug']!=s['slug']]
-    items=''.join(f'<div class="card up">{ic(icon_path) if False else ""}<span class="ico in">ICON:{pick(i["title"])}</span><h3>{E(i["title"])}</h3><p>{E(i["text"])}</p></div>' for i in s['items'])
-    body=f'''<div class="w hero phero">
-    <div>
-      <p class="eyebrow">Service {s["number"]}</p>
-      <h1 class="ph1">{E(s["title"])}</h1>
-      <p class="ptag">{E(s["tagline"])}</p>
-      <p class="lead">{E(s["intro"])}</p>
-      <div class="ctas"><a href="#quote" class="btn pri">Request a Quote {ARROW}</a><a href="#included" class="btn">What’s included</a></div>
-    </div>
-    <div class="stage up">
-      <div class="ring up">
-        <svg class="arc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/></svg>
-        <div class="core in"><span class="num" aria-hidden="true">{s["number"]}</span></div>
-      </div>
-      <div class="chip up c1">{E(s["navTitle"])}<i>Printec Technologies LLC</i></div>
-      <div class="chip up c2">In-house technicians<i>Install · Maintain · Support</i></div>
-    </div>
-  </div>
-  <section id="included">
-    <div class="w">
-      <p class="eyebrow">What’s included</p>
-      <h2 class="h2" style="margin-bottom:36px">{E(s["summary"])}</h2>
-      <div class="cards">{items}</div>
-    </div>
-  </section>'''
-    if s.get('groups'):
-        g=''.join(f'<div class="group up"><h3>{E(x["title"])}</h3><ul class="list">'+''.join(f'<li class="in">{E(i)}</li>' for i in x['items'])+'</ul></div>' for x in s['groups'])
-        body+=f'''
-  <section style="padding-top:0">
-    <div class="w">
-      <p class="eyebrow">At a glance</p>
-      <h2 class="h2" style="margin-bottom:36px">Three areas, one IT partner</h2>
-      <div class="groups">{g}</div>
-    </div>
-  </section>'''
-    if s['slug']=='managed-print-services':
-        body+=f'''
-  <section style="padding-top:0">
-    <div class="w">
-      <p class="eyebrow">How it works</p>
-      <h2 class="h2">From assessment to ongoing savings</h2>
-      {steps_html}
-    </div>
-  </section>'''
-    oc=''.join(f'<a href="/{o["slug"]}" class="card up svc-card"><span class="n">{o["number"]}</span><h3>{E(o["title"])}</h3><p>{E(o["summary"])}</p><span class="more">View service →</span></a>' for o in others)
-    body+=f'''
-  <section style="padding-top:0">
-    <div class="w">
-      <p class="eyebrow">Other services</p>
-      <h2 class="h2" style="margin-bottom:36px">More from Printec</h2>
-      <div class="cards">{oc}</div>
-    </div>
-  </section>
-  {quote_section(s["title"], "Get a quote for " + s["title"] + ".")}'''
-    pages[s['slug']+'.html']=page('/'+s['slug'], s['title'], s['summary']+' '+s['tagline'], body, '/'+s['slug'])
+mps_steps=f'''<section style="padding-top:0"><div class="w"><p class="eyebrow">How it works</p><h2 class="h2">From assessment to ongoing savings</h2>{steps_html}</div></section>'''
+shell=page('__PATH__','__TITLE__','__DESC__','<!--BODY-->\n'+quote_section('__QUOTE_TITLE__'),'',head='<!--LD-->')
 
 # ---------- about ----------
 industries=re.search(r"\['Corporate offices'.*?\]", src).group(0)
 ind_html=''.join(f'<span class="pill up">{E(x)}</span>' for x in json.loads(industries.replace("'",'"')))
-svc_cards=''.join(f'<a href="/{o["slug"]}" class="card up svc-card"><span class="n">{o["number"]}</span><h3>{E(o["title"])}</h3><p>{E(o["summary"])}</p><span class="more">View service →</span></a>' for o in services)
 about=f'''<div class="w hero phero">
     <div>
       <p class="eyebrow">About Printec</p>
@@ -410,8 +373,8 @@ about=f'''<div class="w hero phero">
   <section id="what" style="padding-top:0">
     <div class="w">
       <p class="eyebrow">What we do</p>
-      <h2 class="h2" style="margin-bottom:36px">Four service lines. One team.</h2>
-      <div class="cards">{svc_cards}</div>
+      <h2 class="h2" style="margin-bottom:36px">Our services. One team.</h2>
+      <div class="cards">{R('services')}</div>
       <h2 class="h2" style="font-size:30px;margin:72px 0 24px">Industries we serve</h2>
       <div class="pills">{ind_html}</div>
     </div>
@@ -425,14 +388,13 @@ contact=f'''<section style="padding-bottom:56px">
       <h1 class="ph1" style="max-width:900px">Tell us what you need. We will reply with a clear proposal.</h1>
     </div>
   </section>
-  {quote_section('', 'Let’s talk about your business.')}'''
+  {quote_section('Let’s talk about your business.')}'''
 pages['contact.html']=page('/contact','Contact Us','Contact Printec Technologies LLC for printers, toners, managed print, document management and IT solutions in the UAE. Request a quote online.',contact,'/contact')
 pages['thank-you.html']=page('/thank-you','Thank you','Your request has been received.',f'''<section class="simple"><div class="w"><p class="eyebrow">Request received</p><h1>Thank you. Our team will contact you shortly.</h1><a href="/" class="btn pri" style="margin-top:32px">Back to home {ARROW}</a></div></section>''','',noindex=True,extra_js="<script>try{localStorage.setItem('printec-quote','[]')}catch(e){}Q=[];renderQ();</script>")
 pages['404.html']=page('/404','Page not found','This page could not be found.',f'''<section class="simple"><div class="w"><p class="eyebrow">404</p><h1>This page could not be found.</h1><div class="ctas"><a href="/" class="btn pri">Go to home {ARROW}</a><a href="/contact" class="btn">Contact us</a></div></div></section>''','',noindex=True)
 
-for name,h in pages.items():
-    h=re.sub(r'ICON:(\w+)</span>', lambda m:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[m.group(1)]}</svg></span>', h) if False else h
-    pages[name]=h
+for d in ['app','admin','uploads']: shutil.copytree(os.path.join(HERE,'server',d), f'{OUT}/{d}')
+pages['app/shell.html']=shell
 # resolve ICON: placeholders using icon map from js
 icons=dict(re.findall(r"(\w+):'(.*?)'", icon_line[icon_line.index('{')+1:]))
 for name,h in pages.items():
@@ -445,10 +407,20 @@ for name,h in pages.items():
     open(f'{OUT}/{name}','w').write(h)
 
 # ---------- static files ----------
-for f in ['favicon.svg','logo.svg','logo-white.svg','mark.svg','mark-white.svg','og-image.png','.htaccess']:
+for f in ['favicon.svg','logo.svg','logo-white.svg','mark.svg','mark-white.svg','og-image.png']:
     shutil.copy(f'{REPO}/public/{f}', f'{OUT}/{f}')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nDisallow: /thank-you\n\nSitemap: https://printec.ae/sitemap.xml\n')
-urls=['/','/'+'','/about','/contact']+['/'+s['slug'] for s in services]
-urls=list(dict.fromkeys(['/']+['/'+s['slug'] for s in services]+['/about','/contact']))
-open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{site["url"]}{"" if u=="/" else u}</loc></url>\n' for u in urls)+'</urlset>\n')
-print(sorted(os.listdir(OUT)))
+shutil.copy(os.path.join(HERE,'server','htaccess'), f'{OUT}/.htaccess')
+shutil.copy(os.path.join(HERE,'server','page.php'), f'{OUT}/page.php')
+shutil.copytree(os.path.join(HERE,'images'), f'{OUT}/images', ignore=shutil.ignore_patterns('*.md'))
+
+# ---------- services content and ready-made pages ----------
+json.dump({'keywords':KW,'paths':icons}, open(f'{OUT}/app/icons.json','w'))
+open(f'{OUT}/app/mps-steps.html','w').write(mps_steps)
+KEEP=['slug','title','menuLabel','navTitle','tagline','summary','intro','image','items']
+for s in services:
+    for x in [s]+s['items']:
+        assert not x['image'] or os.path.isfile(OUT+x['image']), 'Missing image '+x['image']
+open(f'{OUT}/app/services.php','w').write('<?php http_response_code(404); exit; ?>\n'+json.dumps([{k:s[k] for k in KEEP} for s in services], ensure_ascii=False, indent=1))
+subprocess.run(['php', os.path.join(HERE,'prerender.php'), OUT], check=True)
+print(len(os.listdir(OUT+'/pages')), 'sub-service pages built')

@@ -1,19 +1,35 @@
-# Printec website (static Astro build) for Apache / cPanel hosting
+# Printec website for Apache / cPanel hosting
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   # HTTPS: turn on "Force HTTPS Redirect" in cPanel > Domains.
-  # Clean URLs: /about -> about.html
+
+  # Redirect /page.html to /page
+  RewriteCond %{THE_REQUEST} \s/(?!pages/)([^.\s?]+)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{THE_REQUEST} \s/(pages/|page\.php) [NC]
+  RewriteRule ^ - [R=404,L]
+
+  # After the first save in the admin panel, pages come from the saved content.
+  RewriteCond %{DOCUMENT_ROOT}/uploads/.live -f
+  RewriteRule ^(about|contact|sitemap\.xml)?/?$ page.php [L]
+  RewriteCond %{DOCUMENT_ROOT}/uploads/.live -f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/(thank-you|404|admin)/?$
+  RewriteRule ^[a-z0-9-]+(/[a-z0-9-]+)?/?$ page.php [L]
+
+  # Until then, serve the ready-made pages: /about -> about.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.+?)/?$ $1.html [L]
-  # Redirect /page.html to /page
-  RewriteCond %{THE_REQUEST} \s/([^.\s?]+)\.html[\s?] [NC]
-  RewriteRule ^ /%1 [R=301,L]
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([a-z0-9-]+)/?$ $1.html [L]
+  # /service/sub-service -> pages/service--sub-service.html
+  RewriteCond %{DOCUMENT_ROOT}/pages/$1--$2.html -f
+  RewriteRule ^([a-z0-9-]+)/([a-z0-9-]+)/?$ pages/$1--$2.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>

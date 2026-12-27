@@ -1,10 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://printec.ae</loc></url>
-  <url><loc>https://printec.ae/printing-solutions</loc></url>
-  <url><loc>https://printec.ae/managed-print-services</loc></url>
-  <url><loc>https://printec.ae/document-management</loc></url>
-  <url><loc>https://printec.ae/it-solutions</loc></url>
   <url><loc>https://printec.ae/about</loc></url>
   <url><loc>https://printec.ae/contact</loc></url>
+  <url><loc>https://printec.ae/printing-solutions</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/printers-mfps-scanners</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/printer-mfp-sales</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/toners-ink-cartridges</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/accessories-supplies</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/business-printing-solutions</loc></url>
+  <url><loc>https://printec.ae/printing-solutions/installation-maintenance-support</loc></url>
+  <url><loc>https://printec.ae/managed-print-services</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/print-fleet-management</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/leasing-rental</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/genuine-consumables</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/maintenance</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/cost-per-page</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/remote-onsite-support</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/monitoring-reporting</loc></url>
+  <url><loc>https://printec.ae/managed-print-services/cost-optimization</loc></url>
+  <url><loc>https://printec.ae/document-management</loc></url>
+  <url><loc>https://printec.ae/document-management/scanning-digitization</loc></url>
+  <url><loc>https://printec.ae/document-management/archiving-storage</loc></url>
+  <url><loc>https://printec.ae/document-management/management-systems</loc></url>
+  <url><loc>https://printec.ae/document-management/indexing-classification</loc></url>
+  <url><loc>https://printec.ae/document-management/retrieval-search</loc></url>
+  <url><loc>https://printec.ae/document-management/workflow-automation</loc></url>
+  <url><loc>https://printec.ae/document-management/secure-storage-access</loc></url>
+  <url><loc>https://printec.ae/document-management/records-retention</loc></url>
+  <url><loc>https://printec.ae/document-management/backup-recovery</loc></url>
+  <url><loc>https://printec.ae/it-solutions</loc></url>
+  <url><loc>https://printec.ae/it-solutions/it-support-amc</loc></url>
+  <url><loc>https://printec.ae/it-solutions/network-design</loc></url>
+  <url><loc>https://printec.ae/it-solutions/structured-cabling</loc></url>
+  <url><loc>https://printec.ae/it-solutions/cctv-surveillance</loc></url>
+  <url><loc>https://printec.ae/it-solutions/access-control</loc></url>
+  <url><loc>https://printec.ae/it-solutions/servers-storage</loc></url>
+  <url><loc>https://printec.ae/it-solutions/cloud-solutions</loc></url>
+  <url><loc>https://printec.ae/it-solutions/website-development</loc></url>
+  <url><loc>https://printec.ae/it-solutions/web-email-hosting</loc></url>
+  <url><loc>https://printec.ae/it-solutions/hardware-software</loc></url>
+  <url><loc>https://printec.ae/it-solutions/infrastructure-consultancy</loc></url>
+  <url><loc>https://printec.ae/it-solutions/network-security-wireless</loc></url>
 </urlset>
