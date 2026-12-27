@@ -18,5 +18,6 @@ cd "$HOME" && (curl -fsS -o .printec-site.tgz https://codeload.github.com/mansoo
 
 - If the download fails, the live site stays as it is.
 - Files edited directly on the server are overwritten. Make changes in GitHub.
+- Content saved in the admin panel and images in `uploads/` are not overwritten.
 - Other files in the website folder are left alone. A page deleted from GitHub must also be deleted on the server by hand.
 - To pause updates, delete the cron job.

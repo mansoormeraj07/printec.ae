@@ -1,0 +1,5 @@
+# Only images are served from this folder.
+Options -Indexes
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|pl|py|sh|html?|svg|js)$">
+  Require all denied
+</FilesMatch>
