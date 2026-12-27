@@ -65,7 +65,7 @@ nav a.on{color:var(--ink);box-shadow:inset 4px 4px 9px var(--lo),inset -4px -4px
 .ring svg.arc circle{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:420 1000;animation:spin 2.4s ease-out both}
 @keyframes spin{from{stroke-dasharray:0 1000}}
 .core{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
-.core img{width:62%}
+.core img{width:62%;height:auto}
 .chip{position:absolute;padding:12px 18px;border-radius:20px;font-size:13px;font-weight:700}
 .chip i{display:block;font-style:normal;color:var(--muted);font-weight:500;font-size:12px}
 .c1{left:-18px;top:16%}.c2{right:-18px;bottom:14%}
@@ -203,7 +203,7 @@ footer{padding:48px 0 40px}
 .skip:focus{left:16px}
 .panel .acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
 .contact a:hover{color:var(--acc)}
-.hp{display:none}
+.hp{position:absolute;left:-9999px}
 .phero .chip.c1{max-width:260px}
 .ph1{font-size:clamp(38px,5vw,62px);font-weight:800;letter-spacing:-1.2px}
 .ptag{font-size:clamp(19px,2vw,23px);font-weight:700;color:var(--acc);margin-top:18px;line-height:1.35}
@@ -237,10 +237,21 @@ footer{padding:48px 0 40px}
 .phero .lead+.lead{margin-top:14px}
 .subhero{padding-top:28px}.subhero .ph1{font-size:clamp(32px,4.2vw,52px)}
 .points{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
-#panel .list a{display:flex;gap:10px;align-items:center;width:100%}#panel .list a:hover{color:var(--acc)}
-#panel .pic{border-radius:22px;overflow:hidden;margin-bottom:24px}#panel .pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-#panel .list li{padding:0}#panel .list li::before{display:none}#panel .list a{padding:14px 18px}
-#panel .list a::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--acc)}
+.panel .list a{display:flex;gap:10px;align-items:center;width:100%}.panel .list a:hover{color:var(--acc)}
+.panel .pic{border-radius:22px;overflow:hidden;margin-bottom:24px}.panel .pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.panel .list li{padding:0}.panel .list li::before{display:none}.panel .list a{padding:14px 18px}
+.panel .list a::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--acc)}
+
+/* images managed in the admin panel */
+[hidden]{display:none!important}
+.visual{display:grid;justify-items:center}
+.slide-ctrl .slide-dots{position:static;margin-left:8px}
+.tile .thumb{display:block;width:100%}
+.tile:has(.thumb){padding:12px 12px 18px}
+.pimg{overflow:hidden}.pimg img{display:block;width:100%;height:100%;object-fit:cover}
+.ico.pic{overflow:hidden}.ico.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.guide .thumb{margin-bottom:8px}
+.photo.wide{margin-top:36px}.photo.wide img{aspect-ratio:5/2}
 
 /* ---------- phone layout ---------- */
 .mbar{display:none}
@@ -274,6 +285,7 @@ footer{padding:48px 0 40px}
  .finder{gap:18px;border-radius:28px}
  .tiles{grid-template-columns:repeat(3,1fr);gap:12px}
  .tile{padding:16px 6px;border-radius:20px;font-size:12.5px;gap:8px}
+ .tile:has(.thumb){padding:8px 8px 14px}.tile .thumb{border-radius:14px}.tile .thumb img{aspect-ratio:1}
  .tile .ico{width:44px;height:44px}.tile .ico svg{width:20px;height:20px}
  .filters,.cats-scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:18px -18px 8px;padding:6px 18px 14px}
  .filters button{flex:none;padding:9px 16px;font-size:13px}
@@ -305,7 +317,7 @@ footer{padding:48px 0 40px}
  .sub-card .thumb{flex:0 0 112px;border-radius:14px}.sub-card .thumb img,.sub-card .thumb.noimg{aspect-ratio:1}
  .sub-card .tx{gap:4px;padding:2px 2px 2px 0}.sub-card h3{font-size:15.5px}.sub-card p{font-size:13.5px}.sub-card .more{font-size:13.5px}
  .crumbs{padding-top:18px}.subhero{padding-top:14px}.subhero .ph1{font-size:30px}
- #panel .list a{padding:11px 14px}
+ .panel .list a{padding:11px 14px}
  .groups{gap:14px}.group{padding:20px}
  .pills{gap:10px}.pill{padding:9px 15px;font-size:13.5px}
  .faq details{padding:2px 18px;border-radius:20px}.faq summary{padding:13px 0;font-size:15px}

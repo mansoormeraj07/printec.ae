@@ -10,37 +10,36 @@ The Glass 1 Astro site in the repository root is unchanged.
 
 - `dist/` – the finished website. Upload its contents to cPanel `public_html`
   (includes `.htaccess` for clean URLs).
-- `build.py` – builds `dist/` from `template.html`, `server/`, `images/` and the
-  shared content in `../src/data/` (`site.json`, `services.json`). Needs PHP on
-  the build machine, because service pages are rendered by `server/app/render.php`.
-- `server/` – admin panel (`/admin`), page renderer and `.htaccess`.
-- `images/` – service photos, with their sources in `images/SOURCES.md`.
-- `template.html` – home page design the build starts from.
-- `fonts/` – self-hosted Plus Jakarta Sans.
+- `build.php` – builds `dist/` from `server/`, `images/`, the logos in
+  `../public` and the content in `../src/data/` (`services.json`, `content.json`).
+- `server/` – everything that runs on the website: page renderer (`app/`), admin
+  panel (`admin/`), styles and scripts (`assets/`), quote form (`quote.php`) and
+  `.htaccess`.
+- `images/` – photos, with their sources in `images/SOURCES.md`.
+
+Edit files in `server/`, never in `dist/`, then rebuild:
+
+```
+php soft-theme/build.php
+```
 
 ## Admin panel
 
-`https://printec.ae/admin` edits services, sub-services and their images.
+`https://printec.ae/admin` edits services, every section of the home page, the
+About and Contact pages, contact details, footer and all images. It also lists the
+quote requests sent from the website.
 
+- The editable sections and their fields are described in `server/app/schema.php`.
 - First visit: enter the setup code and choose a username and password. Only a
   hash of the code is stored here (`server/app/config.php`).
-- Content and the account are saved next to the website folder, in
+- Content, quote requests and the account are saved next to the website folder, in
   `printec-data-public_html/`. Uploaded images go to `public_html/uploads/`. The
   GitHub auto-update does not touch either of them.
 - The ready-made pages in `dist/` are served until the first save. From then on
-  the saved content is used, so later edits to `services.json` no longer change
-  the live services. To go back, delete `uploads/.live` and `services.php` in the
-  data folder.
-- The last 30 versions of the content are in `backups/` in the data folder.
+  pages come from the saved content. Services (`services.php`) and website sections
+  (`content.php`) are saved separately. Once one is saved, later edits to its JSON
+  file here no longer change the live text. Delete the saved file to go back.
+- The last 30 versions of each are in `backups/` in the data folder.
+- Quote requests are also emailed when an address is set under Contact details.
 - Forgotten password: delete `account.php` in the data folder with cPanel File
   Manager, then set up again with the setup code.
-
-## Rebuild after editing content
-
-```
-python3 soft-theme/build.py
-```
-
-Fill in phone, WhatsApp, email, hours and the Web3Forms key in
-`src/data/site.json`, then rebuild. Product names on the home page are samples
-and should be replaced with real models in `template.html`.

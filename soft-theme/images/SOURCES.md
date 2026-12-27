@@ -43,3 +43,6 @@ All service photos are from Unsplash and used under the [Unsplash License](https
 | it-solutions--hardware-software.jpg | https://images.unsplash.com/photo-1498050108023-c5249f4df085 |
 | it-solutions--infrastructure-consultancy.jpg | https://images.unsplash.com/photo-1542744173-8e7e53415bb0 |
 | it-solutions--network-security-wireless.jpg | https://images.unsplash.com/photo-1750711158632-5273ec9b9b86 |
+| home/mono-printer.jpg | https://images.unsplash.com/photo-1650696868612-4b836291b323 |
+| home/ink-cartridges.jpg | https://images.unsplash.com/photo-1715059448930-9dff21725605 |
+| home/office-printer.jpg | https://images.unsplash.com/photo-1613395450289-e560907d9308 |

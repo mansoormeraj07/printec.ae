@@ -39,37 +39,66 @@ function write_store(string $file, array $data): void {
     }
 }
 
-function default_services(): array {
-    return read_store(__DIR__ . '/services.php') ?? [];
+function default_store(string $name): array { return read_store(__DIR__ . "/$name.php") ?? []; }
+
+function saved_store(string $name): ?array {
+    try { return read_store(data_dir() . "/$name.php"); } catch (RuntimeException $e) { return null; }
 }
 
-function load_services(): array {
-    try { $saved = read_store(data_dir() . '/services.php'); } catch (RuntimeException $e) { $saved = null; }
-    return $saved ?? default_services();
+function load_services(): array { return saved_store('services') ?? default_store('services'); }
+
+/** Website content. Sections and fields added in later versions fall back to their defaults. */
+function load_content(): array {
+    $content = default_store('content');
+    foreach (saved_store('content') ?? [] as $section => $saved) $content[$section] = array_merge($content[$section] ?? [], $saved);
+    return $content;
 }
 
-/** Runs $change on the current content under a lock, keeps a backup and saves the result. */
-function update_services(callable $change): void {
-    $dir = data_dir();
-    $lock = fopen($dir . '/.lock', 'c');
+/** Runs $work while no other request can change files that use the same lock. */
+function with_lock(string $name, callable $work) {
+    $lock = fopen(data_dir() . "/.$name", 'c');
     flock($lock, LOCK_EX);
-    try {
-        $file = $dir . '/services.php';
-        $services = $change(load_services());
+    try { return $work(); } finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+
+/** Changes the 'services' or 'content' store, keeps a backup and saves the result. */
+function update_store(string $name, callable $change): void {
+    with_lock('lock', function () use ($name, $change) {
+        $dir = data_dir();
+        $file = "$dir/$name.php";
+        $data = $change($name === 'services' ? load_services() : load_content());
         if (is_file($file)) {
             if (!is_dir("$dir/backups")) mkdir("$dir/backups", 0700);
-            copy($file, "$dir/backups/services-" . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.php');
-            $old = glob("$dir/backups/services-*.php") ?: [];
+            copy($file, "$dir/backups/$name-" . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.php');
+            $old = glob("$dir/backups/$name-*.php") ?: [];
             sort($old);
             foreach (array_slice($old, 0, max(0, count($old) - 30)) as $f) unlink($f);
         }
-        write_store($file, array_values($services));
+        write_store($file, $data);
         // From the first save on, .htaccess sends page requests to page.php.
         touch(site_root() . '/uploads/.live');
-    } finally {
-        flock($lock, LOCK_UN);
-        fclose($lock);
-    }
+    });
+}
+
+/** Counts a try from this visitor. Returns false when there were already $max in the last $seconds. */
+function allow_try(string $kind, int $max, int $seconds): bool {
+    return with_lock($kind . '.lock', function () use ($kind, $max, $seconds) {
+        $file = data_dir() . "/$kind.php";
+        $all = array_filter(read_store($file) ?? [], function ($a) { return $a['until'] > time(); });
+        $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '');
+        $ok = ($all[$ip]['n'] ?? 0) < $max;
+        if ($ok) $all[$ip] = ['n' => ($all[$ip]['n'] ?? 0) + 1, 'until' => time() + $seconds];
+        write_store($file, $all);
+        return $ok;
+    });
+}
+
+function clear_tries(string $kind): void {
+    with_lock($kind . '.lock', function () use ($kind) {
+        $all = read_store(data_dir() . "/$kind.php") ?? [];
+        unset($all[hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '')]);
+        write_store(data_dir() . "/$kind.php", $all);
+    });
 }
 
 function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
