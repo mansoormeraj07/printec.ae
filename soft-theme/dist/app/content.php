@@ -1,5 +1,8 @@
 <?php http_response_code(404); exit; ?>
 {
+    "theme": {
+        "name": "soft"
+    },
     "contact": {
         "phone": "",
         "whatsapp": "",

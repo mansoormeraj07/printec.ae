@@ -6,8 +6,8 @@ function saveQ(){try{localStorage.setItem('printec-quote',JSON.stringify(Q))}cat
 (function(){
 var root=document.documentElement,mode=document.getElementById('mode');
 var set=function(m){root.dataset.mode=m;mode.setAttribute('aria-label',m==='dark'?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('printec-mode',m)}catch(e){}};
-set(root.dataset.mode||'light');
-mode.addEventListener('click',function(){set(root.dataset.mode==='dark'?'light':'dark')});
+if(mode){set(root.dataset.mode||'light');
+mode.addEventListener('click',function(){set(root.dataset.mode==='dark'?'light':'dark')})}
 var menu=document.getElementById('menu'),mnav=document.getElementById('mnav');
 menu.addEventListener('click',function(){var o=mnav.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')});
 mnav.addEventListener('click',function(e){if(e.target.closest('a')){mnav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});

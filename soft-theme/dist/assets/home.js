@@ -12,7 +12,7 @@
     slides.forEach(function (s, i) { s.hidden = i !== cur; });
     var hasPhoto = false;
     photos.forEach(function (p) { p.hidden = +p.dataset.n !== cur; if (!p.hidden) hasPhoto = true; });
-    stage.hidden = hasPhoto;
+    if (stage) stage.hidden = hasPhoto;
     all('button', dots).forEach(function (d, i) { d.classList.toggle('a', i === cur); });
   }
   if (slides.length) {

@@ -2,6 +2,7 @@
 // Printec admin panel: services, website sections, images and quote requests.
 require __DIR__ . '/../app/lib.php';
 require __DIR__ . '/../app/schema.php';
+require __DIR__ . '/../app/themes.php';
 
 const RESERVED = ['about', 'contact', 'admin', 'app', 'pages', 'images', 'uploads', 'assets', 'thank-you', '404', 'index', 'page', 'cgi-bin', 'webmail', 'cpanel'];
 const MAX_UPLOAD = 12 * 1024 * 1024;
@@ -286,6 +287,14 @@ try {
             case 'save_item':
                 $slug = save_item($get('section'), $get('item'));
                 go('view=item&section=' . rawurlencode($get('section')) . '&item=' . rawurlencode($slug), 'Saved. The website is updated.');
+            case 'save_theme':
+                $key = post('theme');
+                if (!isset(THEMES[$key])) throw new UserError('This theme does not exist.');
+                update_store('content', function (array $all) use ($key) {
+                    $all['theme'] = ['name' => $key];
+                    return $all;
+                });
+                go('view=themes', 'The website now uses ' . THEMES[$key]['name'] . '.');
             case 'request_done': case 'request_delete':
                 with_lock('requests.lock', function () use ($do) {
                     $file = data_dir() . '/requests.php';
@@ -460,6 +469,17 @@ if (!$in) {
                 $body .= $rows !== '' ? '<ul class="rows">' . $rows . '</ul>' : '<p class="card">Nothing here yet. Add the first one.</p>';
             }
         }
+    } elseif ($view === 'themes') {
+        $title = 'Theme';
+        $now = theme_key(['content' => load_content()]);
+        $body = '<p class="back"><a href="/admin/">← Dashboard</a></p><div class="head"><h1>Theme</h1></div><p class="lead">A theme changes how the website looks. Your text, images, products and quote requests stay the same, and you can switch back at any time.</p><ul class="themes">';
+        foreach (THEMES as $key => $t) {
+            $body .= '<li class="card' . ($key === $now ? ' now' : '') . '"><img src="/assets/themes/shots/' . $key . '.jpg?v=' . substr((string) md5_file(site_root() . "/assets/themes/shots/$key.jpg"), 0, 8) . '" alt="Home page in ' . e($t['name']) . '" width="800" height="500" loading="lazy"><div class="about"><h2>' . e($t['name']) . '</h2><p>' . e($t['about']) . '</p>'
+                . '<form method="post" action="/admin/?view=themes" class="tools">' . $csrf . '<input type="hidden" name="theme" value="' . $key . '">'
+                . ($key === $now ? '<strong class="current">In use now</strong>' : '<button class="btn small main" name="do" value="save_theme" aria-label="Use ' . e($t['name']) . '">Use this theme</button>')
+                . '<a class="btn small" href="/?theme=' . $key . '" target="_blank" rel="noopener" aria-label="Preview ' . e($t['name']) . '">Preview</a></form></div></li>';
+        }
+        $body .= '</ul>';
     } elseif ($view === 'requests') {
         $title = 'Quote requests';
         $requests = read_store(data_dir() . '/requests.php') ?? [];
@@ -478,7 +498,8 @@ if (!$in) {
         $new = count(array_filter(read_store(data_dir() . '/requests.php') ?? [], function ($q) { return empty($q['done']); }));
         $tile = function (string $u, string $t, string $d) { return '<li><a href="' . e($u) . '"><strong>' . e($t) . '</strong><span>' . e($d) . '</span></a></li>'; };
         $body .= '<ul class="menu">' . $tile('/admin/?view=requests', 'Quote requests', $new === 0 ? 'No new requests.' : ($new === 1 ? '1 new request.' : "$new new requests."))
-            . $tile('/admin/?view=services', 'Services', 'Services, sub-services and their images.') . '</ul>';
+            . $tile('/admin/?view=services', 'Services', 'Services, sub-services and their images.')
+            . $tile('/admin/?view=themes', 'Theme', 'Change how the website looks. Now: ' . THEMES[theme_key(['content' => load_content()])]['name'] . '.') . '</ul>';
         $groups = [];
         foreach (schema() as $key => $def) $groups[$def['group']] = ($groups[$def['group']] ?? '') . $tile('/admin/?view=section&section=' . $key, $def['name'], $def['about']);
         foreach ($groups as $g => $tiles) $body .= '<h2 class="group">' . e($g) . '</h2><ul class="menu">' . $tiles . '</ul>';
