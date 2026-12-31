@@ -2,6 +2,7 @@
 // Renders the public pages from the services and website content. Used by page.php
 // on the server and by build.php when the ready-made pages are built.
 require_once __DIR__ . '/lib.php';
+require_once __DIR__ . '/themes.php';
 
 const SITE_URL = 'https://printec.ae';
 
@@ -153,12 +154,21 @@ function asset(string $file): string { return "/assets/$file?v=" . substr((strin
  * image, service (slug chosen in the form), quoteTitle ('' hides the form), crumbs, noindex.
  */
 function page(array $site, array $page): string {
-    $page += ['image' => '', 'service' => '', 'quoteTitle' => $site['content']['quote']['title'], 'crumbs' => [], 'noindex' => false];
-    return strtr(fill('shell.html', $site, $page), [
+    $page += page_defaults($site);
+    if (theme_key($site) !== 'soft') return theme_page($site, $page);
+    return str_replace(['"/assets/soft.css"', '"/assets/site.js"'], ['"' . asset('soft.css') . '"', '"' . asset('site.js') . '"'], page_head(fill('shell.html', $site, $page), $page));
+}
+
+function page_defaults(array $site): array {
+    return ['image' => '', 'service' => '', 'quoteTitle' => $site['content']['quote']['title'], 'crumbs' => [], 'noindex' => false];
+}
+
+/** Fills in the address, title, description and sharing image. */
+function page_head(string $html, array $page): string {
+    return strtr($html, [
         '"' . SITE_URL . '__PATH__"' => '"' . SITE_URL . ($page['path'] === '/' ? '/' : e($page['path'])) . '"',
         '__TITLE__' => e($page['title']), '__DESC__' => e($page['desc']),
         '"' . SITE_URL . '/og-image.png"' => '"' . SITE_URL . e($page['image'] ?: '/og-image.png') . '"',
-        '"/assets/soft.css"' => '"' . asset('soft.css') . '"', '"/assets/site.js"' => '"' . asset('site.js') . '"',
     ]);
 }
 
@@ -204,6 +214,7 @@ function logo_stage(array $s): string {
 }
 
 function render_home(array $site): string {
+    if (theme_key($site) !== 'soft') return theme_home($site);
     $c = $site['content'];
     $sec = function (string $html, string $id = '', string $style = '') { return '<section' . ($id !== '' ? " id=\"$id\"" : '') . ($style !== '' ? " style=\"$style\"" : '') . '><div class="w">' . $html . '</div></section>'; };
 

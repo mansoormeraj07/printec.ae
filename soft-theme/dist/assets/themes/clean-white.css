@@ -1,0 +1,11 @@
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:400 700;src:url(/assets/fonts/manrope.woff2) format('woff2')}
+:root{--bg:#fff;--ink:#11151d;--mu:#5a6270;--ln:#e2e5ea;--ac:#1E47A0;--btn:#1E47A0;--btx:#fff;--b2:#fff;--b2x:#11151d;--b2s:inset 0 0 0 1px #c5cad3;--hb:#fffffff5;--cd:none;--cd2:#f1f2f4;--soft:#f1f2f4;--in:#fff;--r:6px;--rc:4px;--font:"Manrope";--sb:#f1f2f4;--sx:#11151d;color-scheme:light}
+h1,h2,h3{font-weight:600}
+.top{padding:clamp(28px,4vw,56px) 0 0;position:relative}.ht{display:grid;grid-template-columns:7fr 5fr;gap:20px clamp(24px,6vw,96px);align-items:end;margin-bottom:clamp(28px,3.6vw,52px)}.ht p{font-size:18px;color:var(--mu)}.ht .cta{margin-top:20px}.ph img{width:100%;height:clamp(300px,46vw,680px);object-position:50% 62%}.cw{position:absolute;left:0;right:0;bottom:20px;color:#fff}.cw .slide-ctrl{width:fit-content;background:#11151dcc;border-radius:6px;padding:4px 8px}.cw .slide-ctrl>button{border:0}
+.ben{border-bottom:1px solid var(--ln)}.ben>div{padding-block:36px}
+.sv{display:grid;grid-template-columns:7fr 5fr;gap:clamp(20px,5vw,80px);align-items:center;margin-top:clamp(36px,5vw,72px)}.sv:nth-child(even)>img{order:2}.sv:nth-child(even){grid-template-columns:5fr 7fr}.sv img{width:100%;aspect-ratio:3/2}.sv h3{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.02em}.sv p{color:var(--mu)}.sv .tg{color:var(--ink);font-size:18px;margin:8px 0}.sv ul{margin:18px 0 10px}.sv li{border-top:1px solid var(--ln);font-size:15px}.sv li a{display:block;padding:10px 0}.sv li a:hover{color:var(--ac)}
+.tiles img{aspect-ratio:1;width:100%;margin-bottom:10px}.tiles b{font-weight:600}#cat{padding-bottom:0}
+.pb{padding:14px 0 0}.prod{overflow:visible}#finder,#quote,footer{background:#f1f2f4}#finder .fin{padding:0}
+#steps ol{border-top:1px solid var(--ink)}#steps li{padding-top:20px}#why,#guides,#ind,#faq{padding-top:0}
+#ind li{border:0;padding:0 22px 0 0;font-size:clamp(18px,2.2vw,28px);color:var(--mu)}footer{border-top:1px solid var(--ln)}
+@media(max-width:760px){.ht,.sv,.sv:nth-child(n){grid-template-columns:minmax(0,1fr)}.sv:nth-child(n)>img{order:0}.ben>div{padding-block:16px}.cw{bottom:12px}}

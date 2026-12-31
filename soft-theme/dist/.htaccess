@@ -14,6 +14,13 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/(pages/|page\.php) [NC]
   RewriteRule ^ - [R=404,L]
 
+  # Preview of a theme from the admin panel: /?theme=name
+  RewriteCond %{QUERY_STRING} (^|&)theme=[a-z-]+(&|$)
+  RewriteRule ^(about|contact)?/?$ page.php [L]
+  RewriteCond %{QUERY_STRING} (^|&)theme=[a-z-]+(&|$)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^[a-z0-9-]+(/[a-z0-9-]+)?/?$ page.php [L]
+
   # After the first save in the admin panel, pages come from the saved content.
   RewriteCond %{DOCUMENT_ROOT}/uploads/.live -f
   RewriteRule ^(about|contact|thank-you|404|sitemap\.xml)?/?$ page.php [L]

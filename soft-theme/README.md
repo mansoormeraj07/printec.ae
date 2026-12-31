@@ -43,3 +43,18 @@ quote requests sent from the website.
 - Quote requests are also emailed when an address is set under Contact details.
 - Forgotten password: delete `account.php` in the data folder with cPanel File
   Manager, then set up again with the setup code.
+
+## Themes
+
+The admin panel has a Theme page with seven looks: Soft (the default), Clean White,
+Shop Style, Dark Tech, Warm Orange, Bento Grid and Swiss Modern. All use the same
+content. The choice is saved in `content.php` as `theme.name`.
+
+- `server/app/themes.php` lists the themes and draws the home page and page frame of
+  every theme except Soft, which `render.php` draws.
+- `server/assets/themes/base.css` is shared, `<theme>.css` holds the look of each one,
+  `shots/<theme>.jpg` are the pictures in the admin panel.
+- `/?theme=dark-tech` previews a theme without changing it for visitors.
+- The small headings from the admin panel are shown in Soft only.
+- Fonts in `server/assets/fonts/` (Manrope, DM Sans, Sora, Nunito, Figtree, Inter) are
+  from Google Fonts under the SIL Open Font License 1.1.
